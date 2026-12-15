@@ -1,0 +1,50 @@
+{
+  "id": "P1-109",
+  "title": "封装软删除：全实体逻辑删除与查询自动过滤",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P1-108"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#7-安全边界"
+  ],
+  "scope": {
+    "allow": [
+      "prisma/schema.prisma",
+      "prisma/migrations/**",
+      "prisma/seed.ts",
+      "src/prisma/**",
+      "src/common/prisma/**",
+      "src/system/**",
+      "src/users/**",
+      "docs/adr/ADR-005-软删除与审计日志.md",
+      "docs/modules/rbac.md"
+    ],
+    "deny": [".env", "src/auth/**"]
+  },
+  "acceptance": [
+    "sys_org / sys_user / sys_role / sys_menu / biz_post 均新增 deletedAt、deletedBy，并建索引",
+    "Prisma 扩展对上述模型的所有读操作自动附加 deletedAt IS NULL；删除接口改写为 update 置 deletedAt，数据保留",
+    "对软删除模型的物理 delete 被集中拦截并报错（绑定表除外，绑定走物理删除）",
+    "删除后列表/详情不再返回该记录，且数据库中行仍在（单测或 e2e 断言）",
+    "seed 幂等重跑会复活内置数据（deletedAt 置空），不产生重复行"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T05:35:00Z",
+  "completedAt": "2026-12-15T06:15:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T05:30:00Z" },
+    { "status": "ready", "at": "2026-12-15T05:33:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T05:35:00Z" },
+    { "status": "verify", "at": "2026-12-15T06:05:00Z" },
+    { "status": "review", "at": "2026-12-15T06:12:00Z" },
+    { "status": "done", "at": "2026-12-15T06:15:00Z" }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 直接指令：删除全部改为软删除"
+  }
+}

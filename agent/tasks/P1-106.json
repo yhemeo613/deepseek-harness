@@ -1,0 +1,42 @@
+{
+  "id": "P1-106",
+  "title": "实现菜单/权限树管理 API：四类节点同树维护",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P1-103"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#2-角色与实体模型",
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "src/system/system.module.ts",
+      "src/system/menus/**",
+      "src/app.module.ts"
+    ],
+    "deny": ["prisma/**", "src/auth/**", "src/users/**", "src/system/orgs/**", "src/system/roles/**", ".env"]
+  },
+  "acceptance": [
+    "GET /system/menus/tree 返回全量权限树（含 BUTTON/API 节点），按 sort 排序",
+    "POST/PATCH 支持四类节点；type=BUTTON/API 且缺 code → 400（zod superRefine），DIRECTORY 缺 code 合法",
+    "DELETE 存在子节点的权限 → 409；叶子节点删除成功并触发 perm:ver 失效（单测断言 bumpVersion）",
+    "code 唯一冲突 → 409 统一包络（P2002 映射）",
+    "路由权限码 system:menu:read/create/update/delete 标注齐全，无码 403"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "0.5d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T04:25:00Z",
+  "completedAt": "2026-12-15T04:33:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T04:25:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T04:25:00Z" },
+    { "status": "verify", "at": "2026-12-15T04:31:00Z" },
+    { "status": "review", "at": "2026-12-15T04:32:00Z" },
+    { "status": "done", "at": "2026-12-15T04:33:00Z" }
+  ]
+}

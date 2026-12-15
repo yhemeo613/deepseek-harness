@@ -1,0 +1,41 @@
+{
+  "id": "P2-204",
+  "title": "用户菜单调整：新增个人中心页面，删除文档与 Github 入口",
+  "phase": "P2",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P2-203"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/web/src/**",
+      "README.md"
+    ],
+    "deny": ["apps/server/src/**"]
+  },
+  "acceptance": [
+    "新增隐藏路由 /profile/index 与个人中心页面，数据源 /auth/me/profile 与 PATCH /users/:id",
+    "页面展示头像、姓名、邮箱、角色、账号状态、创建时间与按模块分组的权限码",
+    "本人可编辑姓名与邮箱并保存，保存后同步刷新与用户 store",
+    "用户菜单「个人中心」跳转 /profile/index；删除「使用文档」「Github」两项",
+    "保留锁定屏幕与退出登录；vue-tsc + vite build 通过，GET /users/me 与 PATCH /users/:id 实测 200"
+  ],
+  "verify": ["pnpm build"],
+  "estimate": "0.5d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T14:05:00Z",
+  "completedAt": "2026-12-15T14:30:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T14:00:00Z" },
+    { "status": "ready", "at": "2026-12-15T14:03:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T14:05:00Z" },
+    { "status": "verify", "at": "2026-12-15T14:24:00Z" },
+    { "status": "review", "at": "2026-12-15T14:28:00Z" },
+    { "status": "done", "at": "2026-12-15T14:30:00Z" }
+  ],
+  "notes": "个人中心复用既有 /users/me 与 PATCH /users/:id，无需新增后端接口；隐藏路由避免出现在侧边菜单。"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "P1-110",
+  "title": "封装操作审计：全写操作落库 log_oper",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P1-109"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#7-安全边界"
+  ],
+  "scope": {
+    "allow": [
+      "prisma/schema.prisma",
+      "prisma/migrations/**",
+      "src/common/audit/**",
+      "src/app.module.ts",
+      "src/config/env.schema.ts",
+      ".env.example",
+      "src/system/**",
+      "docs/adr/ADR-005-软删除与审计日志.md",
+      "docs/modules/rbac.md"
+    ],
+    "deny": [".env", "src/auth/**"]
+  },
+  "acceptance": [
+    "新增 log_oper 表（模块/动作/目标/操作人/IP/UA/请求体/前值/后值/成功与否/耗时）并建索引",
+    "全局 AuditInterceptor 记录所有非 GET 请求，成功与失败都落库，写日志失败不影响业务响应",
+    "敏感字段（password/passwordHash/refreshToken/newPassword/token）落库前脱敏为 [REDACTED]",
+    "服务层可通过 AuditContext 补充 targetId 与 before/after 快照",
+    "e2e：登录→创建→授权→删除全链路在 log_oper 中可查，且含操作人与目标 ID"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T05:40:00Z",
+  "completedAt": "2026-12-15T06:15:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T05:30:00Z" },
+    { "status": "ready", "at": "2026-12-15T05:40:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T05:40:00Z" },
+    { "status": "verify", "at": "2026-12-15T06:05:00Z" },
+    { "status": "review", "at": "2026-12-15T06:12:00Z" },
+    { "status": "done", "at": "2026-12-15T06:15:00Z" }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 直接指令：所有操作都要日志追踪"
+  }
+}

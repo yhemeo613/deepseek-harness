@@ -1,0 +1,45 @@
+{
+  "id": "P1-103",
+  "title": "落地接口级权限基建：RequirePerms 装饰器、全局守卫与版本化失效",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": ["P1-102"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#3-权限码与四级权限",
+    "docs/10-权限系统规格.md#7-安全边界"
+  ],
+  "scope": {
+    "allow": [
+      "src/common/decorators/require-perms.decorator.ts",
+      "src/common/guards/permissions.guard.ts",
+      "src/common/guards/permissions.guard.spec.ts",
+      "src/common/utils/perm-cache.ts",
+      "src/auth/auth.module.ts"
+    ],
+    "deny": ["prisma/**", "src/system/**", "src/auth/auth.service.ts", ".env"]
+  },
+  "acceptance": [
+    "@RequirePerms('system:user:create') 默认 AND 语义：无码用户抛 403（message 含 权限不足），持码用户放行（守卫单测）",
+    "支持 { mode: 'OR' } 选项：任一命中即放行（守卫单测）",
+    "super_admin 短路放行且不触发权限码查询（单测断言 redis mock 未被调用）",
+    "@Public() 与未标注 @RequirePerms 的认证路由行为不变：仅登录即可访问",
+    "perm-cache 新增 bumpVersion()：INCR perm:ver；getCodes/getMenus 使用当次版本拼键（单测）",
+    "APP_GUARD 顺序为 JwtAuthGuard → PermissionsGuard → RolesGuard：未登录请求 401 先于 403（集成断言）"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "0.5d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T03:50:00Z",
+  "completedAt": "2026-12-15T04:00:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T03:49:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T03:50:00Z" },
+    { "status": "verify", "at": "2026-12-15T03:58:00Z" },
+    { "status": "review", "at": "2026-12-15T03:59:00Z" },
+    { "status": "done", "at": "2026-12-15T04:00:00Z" }
+  ]
+}

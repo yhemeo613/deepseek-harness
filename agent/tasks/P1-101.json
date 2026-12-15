@@ -1,0 +1,49 @@
+{
+  "id": "P1-101",
+  "title": "搭建权限数据模型：组织/角色/权限树/绑定表与内置数据种子",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [],
+  "specRefs": [
+    "docs/10-权限系统规格.md#2-角色与实体模型",
+    "docs/10-权限系统规格.md#4-超级管理员与内置数据"
+  ],
+  "scope": {
+    "allow": [
+      "prisma/schema.prisma",
+      "prisma/seed.ts",
+      "prisma/migrations/**",
+      "prisma/seed.spec.ts",
+      "docs/modules/rbac.md",
+      ".env.example"
+    ],
+    "deny": ["src/**", ".env", "agent/**", "docs/10-权限系统规格.md"]
+  },
+  "acceptance": [
+    "npx prisma validate 通过：schema 含 Organization（自引用树）/ Role（dataScope/isBuiltin）/ Permission（DIRECTORY/MENU/BUTTON/API 四类节点）/ UserRole / RolePermission，User 新增 username（unique 可空）/ orgId / isBuiltin",
+    "有 DB 时 npx prisma migrate dev 生成迁移成功；无 DB 环境以 validate + 单测兜底",
+    "seed 单测：admin 用户以 SUPER_ADMIN_INIT_PASSWORD 环境变量种入（源码无 admin123 字面量），bcrypt.compare(初始密码, hash) 为 true",
+    "seed 单测：super_admin 与 default 角色存在且 isBuiltin=true；权限树含 system:user:create 等 API 节点与系统管理目录",
+    "docs/modules/rbac.md 创建：记录单表四类节点、缓存版本化两项核心决策"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T03:22:00Z",
+  "completedAt": "2026-12-15T03:36:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T03:20:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T03:22:00Z" },
+    { "status": "verify", "at": "2026-12-15T03:33:00Z" },
+    { "status": "review", "at": "2026-12-15T03:34:00Z" },
+    { "status": "done", "at": "2026-12-15T03:36:00Z" }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 直接批准权限系统方案（含 schema/迁移），本工单据此执行"
+  },
+  "notes": "schema/迁移属高风险路径：领取时需 approvals.security（用户批准本方案即视为批准）。迁移 SQL 为 prisma 生成物，超 400 行预算时在领取阶段补充 budgetOverride。"
+}

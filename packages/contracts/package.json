@@ -1,0 +1,22 @@
+{
+  "name": "@harness/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "前后端共享接口契约（响应包络 / 分页 / 领域 DTO）",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}

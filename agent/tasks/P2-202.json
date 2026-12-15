@@ -1,0 +1,50 @@
+{
+  "id": "P2-202",
+  "title": "补齐日志审计：查询接口、权限码与前端页面",
+  "phase": "P2",
+  "module": "rbac",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": ["P2-201"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/system/**",
+      "apps/server/src/system/system.module.ts",
+      "apps/server/prisma/seed.ts",
+      "apps/server/prisma/seed.spec.ts",
+      "apps/web/src/**",
+      "packages/contracts/src/**",
+      "docs/modules/rbac.md",
+      "README.md"
+    ],
+    "deny": ["apps/server/.env"]
+  },
+  "acceptance": [
+    "GET /system/logs 支持分页与 module/action/success/actorId/targetId/时间范围过滤，返回统一分页结构",
+    "GET /system/logs/:id 返回单条详情（含脱敏后的 body/before/after）；不存在 404",
+    "路由受 @RequirePerms('system:log:read') 保护，无权限 403",
+    "seed 新增「日志审计」页面节点与 system:log:read 接口节点，super_admin 自动获得授权",
+    "前端新增 /system/log 页面：筛选、分页、详情抽屉、JSON 快照展示，页面权限码 system:log:read",
+    "npm test / pnpm build 通过，e2e 断言写操作后能在日志接口查到记录"
+  ],
+  "verify": ["pnpm test", "pnpm build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T12:40:00Z",
+  "completedAt": "2026-12-15T13:10:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T12:35:00Z" },
+    { "status": "ready", "at": "2026-12-15T12:38:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T12:40:00Z" },
+    { "status": "verify", "at": "2026-12-15T13:02:00Z" },
+    { "status": "review", "at": "2026-12-15T13:08:00Z" },
+    { "status": "done", "at": "2026-12-15T13:10:00Z" }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 直接指令：系统管理缺少日志审计页面"
+  }
+}

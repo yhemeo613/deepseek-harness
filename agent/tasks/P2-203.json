@@ -1,0 +1,41 @@
+{
+  "id": "P2-203",
+  "title": "概览页精简：删除快捷入口/接口契约卡片，通知中心接入审计数据",
+  "phase": "P2",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P2-202"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/web/src/**",
+      "README.md"
+    ],
+    "deny": ["apps/server/src/**"]
+  },
+  "acceptance": [
+    "删除左上快速入口弹层（ArtFastEnter）及其组件与生成类型引用",
+    "删除顶栏聊天图标（ArtChatWindow）与全局组件注册项",
+    "概览页删除「接口契约」说明卡片",
+    "铃铛通知中心接入 /system/logs：最近 10 条、失败标红、未读红点、全部已读、跳转日志页；无权限优雅降级",
+    "vue-tsc + vite build 通过；代理登录、日志接口、无权限 403 验证通过"
+  ],
+  "verify": ["pnpm build"],
+  "estimate": "0.5d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T13:20:00Z",
+  "completedAt": "2026-12-15T13:55:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T13:15:00Z" },
+    { "status": "ready", "at": "2026-12-15T13:18:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T13:20:00Z" },
+    { "status": "verify", "at": "2026-12-15T13:48:00Z" },
+    { "status": "review", "at": "2026-12-15T13:52:00Z" },
+    { "status": "done", "at": "2026-12-15T13:55:00Z" }
+  ],
+  "notes": "通知数据源复用审计日志接口，不新增后端；未读基于 localStorage 最后已读时间，服务端无状态。"
+}

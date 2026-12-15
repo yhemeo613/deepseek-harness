@@ -1,0 +1,43 @@
+{
+  "id": "P1-105",
+  "title": "实现角色管理 API：CRUD、权限/成员分配与内置角色保护",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P1-103"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#2-角色与实体模型",
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "src/system/system.module.ts",
+      "src/system/roles/**",
+      "src/app.module.ts"
+    ],
+    "deny": ["prisma/**", "src/auth/**", "src/users/**", "src/system/orgs/**", ".env"]
+  },
+  "acceptance": [
+    "角色分页列表支持 q 模糊搜索与 status 过滤；详情返回 permissionIds 与 userCount",
+    "PUT /roles/:id/permissions 全量替换 RolePermission 绑定，并调用 perm-cache bumpVersion（单测断言失效被触发）",
+    "PUT /roles/:id/users 全量替换 UserRole 绑定，同样触发失效",
+    "DELETE 与 PATCH 内置角色（isBuiltin=true）→ 409；PATCH 不允许修改内置角色的 code/name（409）",
+    "PATCH 可修改字段限定：name(非内置)/remark/dataScope/status",
+    "路由权限码 system:role:read/create/update/delete/assign 标注齐全，无码 403"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T04:15:00Z",
+  "completedAt": "2026-12-15T04:24:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T04:15:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T04:15:00Z" },
+    { "status": "verify", "at": "2026-12-15T04:22:00Z" },
+    { "status": "review", "at": "2026-12-15T04:23:00Z" },
+    { "status": "done", "at": "2026-12-15T04:24:00Z" }
+  ]
+}

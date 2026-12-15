@@ -1,0 +1,43 @@
+{
+  "id": "P1-102",
+  "title": "改造认证下发链路：identifier 登录与 me/profile、me/menus 权限下发",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": ["P1-101"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#3-权限码与四级权限",
+    "docs/10-权限系统规格.md#6-缓存与失效redis"
+  ],
+  "scope": {
+    "allow": [
+      "src/auth/**",
+      "src/common/utils/perm-cache.ts",
+      "src/common/utils/perm-cache.spec.ts"
+    ],
+    "deny": ["prisma/**", "src/common/guards/**", "src/system/**", ".env"]
+  },
+  "acceptance": [
+    "登录 DTO 改为 identifier：服务层单测证明 username=admin 与 email=alice@example.com 均可命中同一用户登录",
+    "新增 perm-cache 工具：getCodes(userId) 经 perm:codes:v<ver>:u<uid> 读取，命中缓存时不产生 DB 查询（单测断言 prisma mock 调用次数为 0）",
+    "GET /auth/me/profile 返回 { user, roles: string[], permissions: string[] }；super_admin 用户返回全量权限码（服务层断言）",
+    "GET /auth/me/menus 仅返回 DIRECTORY/MENU 节点树（断言树中无 type=BUTTON/API 元素），按 sort 排序",
+    "现有 auth 测试（register/login/refresh/logout）全部通过，email 登录路径无回归",
+    "swagger @ApiBody 由 zodToOpenApi 同步更新 loginSchema"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T03:38:00Z",
+  "completedAt": "2026-12-15T03:48:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T03:37:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T03:38:00Z" },
+    { "status": "verify", "at": "2026-12-15T03:45:00Z" },
+    { "status": "review", "at": "2026-12-15T03:46:00Z" },
+    { "status": "done", "at": "2026-12-15T03:48:00Z" }
+  ]
+}

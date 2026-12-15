@@ -1,0 +1,51 @@
+{
+  "id": "P2-201",
+  "title": "Monorepo 改造与前端契约对齐：仅保留有接口支撑的页面",
+  "phase": "P2",
+  "module": "rbac",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": ["P1-111"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "package.json",
+      "pnpm-workspace.yaml",
+      ".npmrc",
+      "apps/**",
+      "packages/**",
+      "docs/adr/ADR-006-前后端Monorepo与契约.md",
+      "README.md"
+    ],
+    "deny": [".env", "apps/server/.env"]
+  },
+  "acceptance": [
+    "根目录 pnpm workspace：apps/server、apps/web、packages/contracts 三包，单一 lock",
+    "前后端共享契约包 packages/contracts，前端经 @harness/contracts 消费",
+    "axios 封装对齐契约：code===0 成功、Bearer 头、401 单飞刷新重放、错误抛 HttpError",
+    "前端仅保留登录/概览/成员/角色/菜单/组织与异常页，无接口页面全部删除",
+    "页面级 meta.permissions 与按钮级 v-auth 均使用后端权限码",
+    "pnpm build（contracts+server+web）与 pnpm test（117 用例）通过；Vite 代理登录返回 code 0"
+  ],
+  "verify": ["pnpm build", "pnpm test"],
+  "estimate": "2d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T06:30:00Z",
+  "completedAt": "2026-12-15T12:20:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T06:20:00Z" },
+    { "status": "ready", "at": "2026-12-15T06:25:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T06:30:00Z" },
+    { "status": "verify", "at": "2026-12-15T12:10:00Z" },
+    { "status": "review", "at": "2026-12-15T12:18:00Z" },
+    { "status": "done", "at": "2026-12-15T12:20:00Z" }
+  ],
+  "approvals": {
+    "dependencies": "用户指令：引入 art-design-pro 前端并改 Monorepo；pnpm workspace 依赖调整",
+    "security": "用户指令：前端页面按后端接口裁剪"
+  },
+  "notes": "Element Plus 锁定 2.11.2（新版泛型导致模板组件类型不兼容）；删除未使用的 art-form / art-search-bar 演示组件。"
+}

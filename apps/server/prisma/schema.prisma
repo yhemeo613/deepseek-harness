@@ -1,0 +1,242 @@
+// Prisma 7 schema：prisma-client 生成器（Nest 12 为 ESM-only，工程统一 ESM）
+// 文档：https://www.prisma.io/docs/orm/prisma-schema/setup
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// 通用启停状态（组织 / 角色 / 权限节点）
+enum EntityStatus {
+  ENABLED
+  DISABLED
+}
+
+/// 用户粗粒度角色（保留用于商品化区分；细粒度授权走 Role 表）
+enum UserRole {
+  USER
+  ADMIN
+}
+
+/// 角色数据范围：P1 仅存储，P2 落地查询过滤
+enum DataScope {
+  ALL
+  ORG_AND_CHILDREN
+  ORG_ONLY
+  SELF
+  CUSTOM
+}
+
+/// 权限节点类型：目录 / 页面 / 按钮 / 接口
+enum PermissionType {
+  DIRECTORY
+  MENU
+  BUTTON
+  API
+}
+
+/// 组织架构（部门树，自引用）
+model Organization {
+  id        String       @id @default(cuid())
+  name      String       @db.VarChar(50)
+  code      String       @unique @db.VarChar(50)
+  parentId  String?
+  sort      Int          @default(0)
+  status    EntityStatus @default(ENABLED)
+  createdAt DateTime     @default(now())
+  createdBy String       @default("system") @db.VarChar(64)
+  updatedAt DateTime     @updatedAt
+  /// 软删除：非空即已删除
+  deletedAt DateTime?
+  deletedBy String?      @db.VarChar(64)
+
+  parent   Organization?  @relation("OrgTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Organization[] @relation("OrgTree")
+  users    User[]
+
+  @@index([parentId])
+  @@index([deletedAt])
+  @@map("sys_org")
+}
+
+/// 用户（成员）：email / username 双登录标识
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique @db.VarChar(255)
+  username     String?   @unique @db.VarChar(50)
+  passwordHash String
+  name         String?   @db.VarChar(50)
+  role         UserRole  @default(USER)
+  isActive     Boolean   @default(true)
+  /// 内置用户（admin）不可删除、不可禁用
+  isBuiltin    Boolean   @default(false)
+  orgId        String?
+  createdAt    DateTime  @default(now())
+  createdBy    String    @default("system") @db.VarChar(64)
+  updatedAt    DateTime  @updatedAt
+  /// 软删除：非空即已删除
+  deletedAt    DateTime?
+  deletedBy    String?   @db.VarChar(64)
+
+  org   Organization?     @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  posts Post[]
+  roles UserRoleBinding[]
+
+  @@index([orgId])
+  @@index([deletedAt])
+  @@map("sys_user")
+}
+
+/// 角色：权限的载体
+model Role {
+  id        String       @id @default(cuid())
+  code      String       @unique @db.VarChar(50)
+  name      String       @db.VarChar(50)
+  dataScope DataScope    @default(SELF)
+  /// 内置角色（super_admin / default）不可删除
+  isBuiltin Boolean      @default(false)
+  status    EntityStatus @default(ENABLED)
+  remark    String?      @db.VarChar(200)
+  createdAt DateTime     @default(now())
+  createdBy String       @default("system") @db.VarChar(64)
+  updatedAt DateTime     @updatedAt
+  /// 软删除：非空即已删除
+  deletedAt DateTime?
+  deletedBy String?      @db.VarChar(64)
+
+  users       UserRoleBinding[]
+  permissions RolePermissionBinding[]
+
+  @@index([deletedAt])
+  @@map("sys_role")
+}
+
+/// 权限 / 菜单树：单表承载目录、页面、按钮、接口四类节点
+model Permission {
+  id        String         @id @default(cuid())
+  parentId  String?
+  type      PermissionType
+  name      String         @db.VarChar(50)
+  /// 权限码 <模块>:<资源>:<动作>；BUTTON/API 必填
+  code      String?        @unique @db.VarChar(100)
+  /// 前端路由（DIRECTORY / MENU）
+  path      String?        @db.VarChar(200)
+  /// 前端组件路径（MENU）
+  component String?        @db.VarChar(200)
+  icon      String?        @db.VarChar(50)
+  sort      Int            @default(0)
+  visible   Boolean        @default(true)
+  status    EntityStatus   @default(ENABLED)
+  createdAt DateTime       @default(now())
+  createdBy String         @default("system") @db.VarChar(64)
+  updatedAt DateTime       @updatedAt
+  /// 软删除：非空即已删除
+  deletedAt DateTime?
+  deletedBy String?        @db.VarChar(64)
+
+  parent   Permission?            @relation("PermTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Permission[]           @relation("PermTree")
+  roles    RolePermissionBinding[]
+
+  @@index([parentId])
+  @@index([deletedAt])
+  @@map("sys_menu")
+}
+
+/// 用户-角色绑定
+model UserRoleBinding {
+  userId    String
+  roleId    String
+  createdAt DateTime  @default(now())
+  createdBy String    @default("system") @db.VarChar(64)
+  /// 关联表为物理删除，字段保留以统一审计四件套语义
+  deletedAt DateTime?
+  deletedBy String?   @db.VarChar(64)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("sys_user_role")
+}
+
+/// 角色-权限绑定
+model RolePermissionBinding {
+  roleId       String
+  permissionId String
+  createdAt    DateTime  @default(now())
+  createdBy    String    @default("system") @db.VarChar(64)
+  /// 关联表为物理删除，字段保留以统一审计四件套语义
+  deletedAt    DateTime?
+  deletedBy    String?   @db.VarChar(64)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("sys_role_menu")
+}
+
+/// 文章（展示外键关联、分页与权限过滤）
+model Post {
+  id        String   @id @default(cuid())
+  title     String   @db.VarChar(200)
+  content   String?  @db.Text
+  published Boolean  @default(false)
+  authorId  String
+  createdAt DateTime @default(now())
+  createdBy String   @default("system") @db.VarChar(64)
+  updatedAt DateTime @updatedAt
+  /// 软删除：非空即已删除
+  deletedAt DateTime?
+  deletedBy String?  @db.VarChar(64)
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([deletedAt])
+  @@map("biz_post")
+}
+
+/// 操作审计日志：记录所有写操作（含失败），不参与软删除
+model LogOper {
+  id            String   @id @default(cuid())
+  /// 业务模块，如 system:user
+  module        String   @db.VarChar(50)
+  /// 动作，如 create / update / delete / assign / login
+  action        String   @db.VarChar(50)
+  targetType    String?  @db.VarChar(50)
+  targetId      String?  @db.VarChar(64)
+  description   String?  @db.VarChar(200)
+  requestMethod String   @db.VarChar(10)
+  requestUrl    String   @db.VarChar(300)
+  requestId     String?  @db.VarChar(64)
+  actorId       String?  @db.VarChar(64)
+  actorName     String?  @db.VarChar(100)
+  ip            String?  @db.VarChar(64)
+  userAgent     String?  @db.VarChar(300)
+  /// 已脱敏的请求体
+  body          Json?
+  before        Json?
+  after         Json?
+  success       Boolean  @default(true)
+  errorMessage  String?  @db.VarChar(500)
+  durationMs    Int
+  createdAt     DateTime @default(now())
+
+  @@index([actorId])
+  @@index([module, action])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("log_oper")
+}

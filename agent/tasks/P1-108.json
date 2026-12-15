@@ -1,0 +1,47 @@
+{
+  "id": "P1-108",
+  "title": "统一表名模块前缀：系统管理 sys_ 与业务 biz_",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 3,
+  "dependsOn": ["P1-107"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#2-角色与实体模型"
+  ],
+  "scope": {
+    "allow": [
+      "prisma/schema.prisma",
+      "prisma/migrations/**",
+      "docs/modules/rbac.md",
+      "docs/adr/ADR-004-表名模块前缀.md",
+      "README.md"
+    ],
+    "deny": ["src/**", ".env", "agent/tasks/*.json"]
+  },
+  "acceptance": [
+    "物理表名改为 sys_org / sys_user / sys_role / sys_menu / sys_user_role / sys_role_menu / biz_post，Prisma 模型名保持不变",
+    "迁移使用 ALTER TABLE RENAME 保留既有数据，禁止 DROP/CREATE；索引与约束同步改名",
+    "迁移后 npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma 输出无差异",
+    "seed 重跑成功且 admin 仍可用 admin/admin123 登录，权限码数量仍为 24",
+    "npm test 与 npm run build 通过；docs/adr/ADR-004 记录前缀规范，rbac 模块文档表名同步"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "0.5d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T05:00:00Z",
+  "completedAt": "2026-12-15T05:25:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T04:55:00Z" },
+    { "status": "ready", "at": "2026-12-15T04:58:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T05:00:00Z" },
+    { "status": "verify", "at": "2026-12-15T05:20:00Z" },
+    { "status": "review", "at": "2026-12-15T05:23:00Z" },
+    { "status": "done", "at": "2026-12-15T05:25:00Z" }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 直接指令：按模块使用 sys_ 等表前缀"
+  },
+  "notes": "仅改物理表名与索引名，Prisma 模型/代码导入路径不变，避免影响已完成的 P1-101~107。"
+}

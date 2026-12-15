@@ -1,0 +1,45 @@
+{
+  "id": "P1-107",
+  "title": "实现成员管理 API：管理端 CRUD、角色分配、启停与密码重置",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P1-103"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#2-角色与实体模型",
+    "docs/10-权限系统规格.md#5-api设计",
+    "docs/10-权限系统规格.md#4-超级管理员与内置数据"
+  ],
+  "scope": {
+    "allow": [
+      "src/system/system.module.ts",
+      "src/system/users/**",
+      "src/app.module.ts"
+    ],
+    "deny": ["prisma/**", "src/auth/**", "src/users/**", "src/system/orgs/**", "src/system/roles/**", "src/system/menus/**", ".env"]
+  },
+  "acceptance": [
+    "GET /system/users 支持 orgId/q/status 过滤与分页（复用 paginate 统一结构）",
+    "POST 创建用户走密码策略 schema（≥8 位含字母数字），响应不泄漏 passwordHash（断言 JSON 无该字段）",
+    "PUT /users/:id/roles 全量替换角色绑定并触发 perm:ver 失效（单测断言）",
+    "PATCH /users/:id/status 禁用后该用户登录返回 403（服务层单测：isActive=false 命中禁用分支）",
+    "POST /users/:id/reset-password 重置后新密码 compare 为 true、旧密码为 false",
+    "内置用户 admin（isBuiltin=true）删除/禁用 → 409",
+    "路由权限码 system:user:read/create/update/delete/assign/reset-password 标注齐全"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T04:34:00Z",
+  "completedAt": "2026-12-15T04:47:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T04:34:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T04:34:00Z" },
+    { "status": "verify", "at": "2026-12-15T04:44:00Z" },
+    { "status": "review", "at": "2026-12-15T04:46:00Z" },
+    { "status": "done", "at": "2026-12-15T04:47:00Z" }
+  ]
+}

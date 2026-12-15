@@ -1,0 +1,49 @@
+{
+  "id": "P1-111",
+  "title": "全表补齐审计四件套：createdAt / createdBy / deletedAt / deletedBy",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": ["P1-110"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#7-安全边界"
+  ],
+  "scope": {
+    "allow": [
+      "prisma/schema.prisma",
+      "prisma/migrations/**",
+      "src/common/prisma/**",
+      "src/common/audit/**",
+      "docs/adr/ADR-005-软删除与审计日志.md",
+      "docs/modules/rbac.md",
+      "README.md"
+    ],
+    "deny": [".env", "src/system/**", "src/auth/**"]
+  },
+  "acceptance": [
+    "sys_org / sys_user / sys_role / sys_menu / biz_post / sys_user_role / sys_role_menu 七张表均具备 createdAt、createdBy、deletedAt、deletedBy",
+    "createdBy 为 NOT NULL DEFAULT 'system'，历史数据迁移后自动填充，不破坏既有行",
+    "Prisma 扩展在 create / createMany 时自动注入 createdBy（取审计上下文操作人，缺失回退 system），业务代码无需逐处传参",
+    "存在显式 createdBy 时不被覆盖（纯函数单测）",
+    "npx prisma migrate diff 零漂移；npm test 与 npm run build 通过；e2e 断言新建记录 createdBy 等于操作人 ID"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "0.5d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T06:25:00Z",
+  "completedAt": "2026-12-15T06:55:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T06:20:00Z" },
+    { "status": "ready", "at": "2026-12-15T06:23:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T06:25:00Z" },
+    { "status": "verify", "at": "2026-12-15T06:48:00Z" },
+    { "status": "review", "at": "2026-12-15T06:53:00Z" },
+    { "status": "done", "at": "2026-12-15T06:55:00Z" }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 直接指令：createAt/createBy/deleteAt/deleteBy 必须存在"
+  },
+  "notes": "关联表 sys_user_role / sys_role_menu 为物理删除，deletedAt/deletedBy 保留语义一致（当前恒为空），createdBy 记录授权人。"
+}

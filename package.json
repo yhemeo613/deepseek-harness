@@ -1,0 +1,29 @@
+{
+  "name": "deepseek-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo：NestJS RBAC 后端 + art-design-pro 前端 + 共享契约",
+  "packageManager": "pnpm@10.30.2",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "dev:server": "pnpm --filter @harness/server start:dev",
+    "dev:web": "pnpm --filter @harness/web dev",
+    "build": "pnpm --filter @harness/contracts build && pnpm --filter @harness/server build && pnpm --filter @harness/web build",
+    "build:server": "pnpm --filter @harness/server build",
+    "build:web": "pnpm --filter @harness/web build",
+    "test": "pnpm --filter @harness/server test",
+    "lint": "pnpm --filter @harness/server lint",
+    "db:generate": "pnpm --filter @harness/server prisma:generate",
+    "db:migrate": "pnpm --filter @harness/server prisma:migrate",
+    "db:deploy": "pnpm --filter @harness/server prisma:deploy",
+    "db:seed": "pnpm --filter @harness/server db:seed",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}

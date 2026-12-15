@@ -1,0 +1,42 @@
+{
+  "id": "P1-104",
+  "title": "实现组织管理 API：部门树 CRUD 与完整性保护",
+  "phase": "P1",
+  "module": "rbac",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": ["P1-103"],
+  "specRefs": [
+    "docs/10-权限系统规格.md#2-角色与实体模型",
+    "docs/10-权限系统规格.md#5-api设计"
+  ],
+  "scope": {
+    "allow": [
+      "src/system/system.module.ts",
+      "src/system/orgs/**",
+      "src/app.module.ts"
+    ],
+    "deny": ["prisma/**", "src/auth/**", "src/users/**", ".env"]
+  },
+  "acceptance": [
+    "POST /system/orgs 创建根部门与子部门均返回 201 节点；GET /system/orgs/tree 返回按 sort 排序的完整树",
+    "PATCH 将父节点移动为自身后代 → 409 防环（服务层单测覆盖 A→B→A 与 A→A）",
+    "DELETE 存在子部门或在职成员的组织 → 409；空叶子部门 → 200",
+    "code 唯一冲突返回 409 统一包络（走 AllExceptionsFilter 的 Prisma P2002 映射）",
+    "四个路由均标注 @RequirePerms(system:org:read/create/update/delete)：无码用户 403（守卫级单测）"
+  ],
+  "verify": ["npm test", "npm run build"],
+  "estimate": "1d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T04:02:00Z",
+  "completedAt": "2026-12-15T04:14:00Z",
+  "history": [
+    { "status": "backlog", "at": "2026-12-15T03:40:00Z" },
+    { "status": "ready", "at": "2026-12-15T04:01:00Z" },
+    { "status": "in_progress", "at": "2026-12-15T04:02:00Z" },
+    { "status": "verify", "at": "2026-12-15T04:11:00Z" },
+    { "status": "review", "at": "2026-12-15T04:13:00Z" },
+    { "status": "done", "at": "2026-12-15T04:14:00Z" }
+  ]
+}
