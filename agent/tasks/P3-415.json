@@ -1,0 +1,62 @@
+{
+  "id": "P3-415",
+  "title": "实现规则版变更摘要",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "dependsOn": [
+    "P3-407"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#56-变更感知核心"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/activity/**",
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/search/**",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md",
+      "packages/contracts/src/index.ts"
+    ],
+    "deny": [
+      "apps/web/**",
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "保存版本时生成人类可读摘要（新增/删除/修改 N 处）",
+    "摘要写入 DocVersion.changeStat 与 DocActivity.detail",
+    "同类连续改动合并，阈值可配置",
+    "无变更/仅格式变化不产生噪声摘要"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- summary",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "1d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T14:20:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T14:35:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T14:40:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T14:20:00Z",
+  "notes": "保存版本时对比当前/新 Block，changeStat 写入 DocVersion 与 DocActivity.detail，摘要进入活动文案。HTTP V5→V6：summary=修改 1 段、modified=1；浏览器版本侧栏显示；测试 documents 10 条通过；web/contracts build 通过。",
+  "completedAt": "2026-12-15T14:40:00Z"
+}

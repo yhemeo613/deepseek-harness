@@ -32,6 +32,27 @@ services:
       timeout: 3s
       retries: 10
 
+# 文档中枢：内容寻址对象存储（文档 blob + 富文本图片）
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:latest}
+    container_name: harness-minio
+    restart: unless-stopped
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-docs}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-docs-minio-dev}
+    ports:
+      - '9000:9000' # S3 API
+      - '9001:9001' # 控制台
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres_data:
   redis_data:
+  minio_data:

@@ -10,6 +10,7 @@ const node = (
   parentId: string | null = null,
   sort = 0,
   code: string | null = null,
+  icon: string | null = null,
 ) => ({
   id,
   parentId,
@@ -18,7 +19,7 @@ const node = (
   code,
   path: null,
   component: null,
-  icon: null,
+  icon,
   sort,
   visible: true,
   status: 'ENABLED' as const,
@@ -88,6 +89,61 @@ describe('MenusService', () => {
     });
     expect(created.id).toBe('new');
     expect(permCache.bumpVersion).toHaveBeenCalled();
+  });
+
+  it('create：子节点强制清空 icon（只有一级菜单允许图标）', async () => {
+    const { service, prisma } = buildService([node('dir', 'DIRECTORY')]);
+    await service.create({
+      type: 'MENU',
+      name: '子页面',
+      parentId: 'dir',
+      icon: 'ri:user-line',
+      sort: 0,
+      visible: true,
+      status: 'ENABLED',
+    });
+    expect(prisma.permission.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ parentId: 'dir', icon: null }),
+    });
+  });
+
+  it('create：一级节点保留 icon', async () => {
+    const { service, prisma } = buildService([]);
+    await service.create({
+      type: 'DIRECTORY',
+      name: '一级目录',
+      icon: 'ri:folder-2-line',
+      sort: 0,
+      visible: true,
+      status: 'ENABLED',
+    });
+    expect(prisma.permission.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ parentId: null, icon: 'ri:folder-2-line' }),
+    });
+  });
+
+  it('update：子节点更新时强制清空 icon', async () => {
+    const { service, prisma } = buildService([
+      node('dir', 'DIRECTORY'),
+      node('child', 'MENU', 'dir', 0, null, 'ri:user-line'),
+    ]);
+    await service.update('child', { icon: 'ri:user-line' });
+    expect(prisma.permission.update).toHaveBeenCalledWith({
+      where: { id: 'child' },
+      data: expect.objectContaining({ icon: null }),
+    });
+  });
+
+  it('update：把一级节点移到子级时清空 icon', async () => {
+    const { service, prisma } = buildService([
+      node('root', 'DIRECTORY', null, 0, null, 'ri:folder-2-line'),
+      node('dir', 'DIRECTORY'),
+    ]);
+    await service.update('root', { parentId: 'dir' });
+    expect(prisma.permission.update).toHaveBeenCalledWith({
+      where: { id: 'root' },
+      data: expect.objectContaining({ parentId: 'dir', icon: null }),
+    });
   });
 
   it('update：把按钮改成无码 → 400', async () => {

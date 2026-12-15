@@ -1,0 +1,69 @@
+{
+  "id": "P3-410",
+  "title": "整合前端空间/目录树/文档详情/变更流/回收站",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "owner": "agent-web",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T12:05:00Z",
+  "priority": 2,
+  "dependsOn": [
+    "P3-405",
+    "P3-406",
+    "P3-407",
+    "P3-408"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#6-前端页面设计",
+    "docs/20-文档版本管理系统PRD.md#32-页面清单"
+  ],
+  "scope": {
+    "allow": [
+      "apps/web/src/views/docs/**",
+      "apps/web/src/router/modules/**",
+      "apps/web/src/api/docs.ts",
+      "packages/contracts/src/index.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/**"
+    ]
+  },
+  "acceptance": [
+    "空间工作台为左侧 280px 目录树 + 右侧内容区，点击文件直接预览/对比",
+    "变更流、回收站、搜索页面可用并互通",
+    "空态/加载/403/409 状态完善，删除与清空有二次确认",
+    "路由与菜单按权限注册，未授权菜单不显示"
+  ],
+  "verify": [
+    "pnpm --filter @harness/web build"
+  ],
+  "estimate": "3d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T12:05:00Z",
+      "by": "agent-web"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T13:10:00Z",
+      "by": "agent-web"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T13:15:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T13:20:00Z"
+    }
+  ],
+  "notes": "页面：/docs/spaces 空间卡片+新建空间；/docs/spaces/:id 左 280px 懒加载目录树（目录/文档混排、空目录保留、面包屑、新建目录/文档、点击文档右侧内嵌详情）；DocEditor 全屏富文本；DocViewer 沙箱 iframe 预览+版本侧栏（恢复/下载/删除）+版本对比 Tab（左右/统一、只看变更、颜色与摘要）；/docs/spaces/:id/activity 时间线+人/动作/时间筛选+删除显示原目录；/docs/spaces/:id/trash 回收站恢复+彻底删除/清空需输入空间名。路由 apps/web/src/router/modules/docs.ts 并注册 routeModules，一级菜单图标仅目录级，meta.permissions 控制菜单显隐。409 统一冲突操作、403/404/空态/加载态完善。验证：pnpm --filter @harness/web build 通过；eslint 通过。未含搜索页（P3-411）；对比/回收站/assets 后端并行开发中，前端按契约实现并降级提示。 浏览器验收：空间列表/工作台/目录树/详情预览/对比/变更流/回收站/编辑器建 V1 与保存 V3/409 冲突面板均正常；目录树重复根节点已修。",
+  "completedAt": "2026-12-15T13:20:00Z"
+}

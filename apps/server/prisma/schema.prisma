@@ -86,9 +86,10 @@ model User {
   deletedAt    DateTime?
   deletedBy    String?   @db.VarChar(64)
 
-  org   Organization?     @relation(fields: [orgId], references: [id], onDelete: SetNull)
-  posts Post[]
-  roles UserRoleBinding[]
+  org          Organization?     @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  posts        Post[]
+  roles        UserRoleBinding[]
+  spaceMembers DocSpaceMember[]
 
   @@index([orgId])
   @@index([deletedAt])
@@ -142,8 +143,8 @@ model Permission {
   deletedAt DateTime?
   deletedBy String?        @db.VarChar(64)
 
-  parent   Permission?            @relation("PermTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children Permission[]           @relation("PermTree")
+  parent   Permission?             @relation("PermTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Permission[]            @relation("PermTree")
   roles    RolePermissionBinding[]
 
   @@index([parentId])
@@ -189,23 +190,396 @@ model RolePermissionBinding {
 
 /// 文章（展示外键关联、分页与权限过滤）
 model Post {
-  id        String   @id @default(cuid())
-  title     String   @db.VarChar(200)
-  content   String?  @db.Text
-  published Boolean  @default(false)
+  id        String    @id @default(cuid())
+  title     String    @db.VarChar(200)
+  content   String?   @db.Text
+  published Boolean   @default(false)
   authorId  String
-  createdAt DateTime @default(now())
-  createdBy String   @default("system") @db.VarChar(64)
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  createdBy String    @default("system") @db.VarChar(64)
+  updatedAt DateTime  @updatedAt
   /// 软删除：非空即已删除
   deletedAt DateTime?
-  deletedBy String?  @db.VarChar(64)
+  deletedBy String?   @db.VarChar(64)
 
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([authorId])
   @@index([deletedAt])
   @@map("biz_post")
+}
+
+// ============================================================
+// 文档平台（P3）：自建存储与版本模型，不依赖 Git/SVN
+// ============================================================
+
+/// 空间可见性：内部全员可见 / 仅成员可见
+enum DocSpaceVisibility {
+  INTERNAL
+  PRIVATE
+}
+
+/// 空间状态：停用后只读
+enum DocSpaceStatus {
+  ACTIVE
+  DISABLED
+}
+
+/// 空间成员角色
+enum DocSpaceMemberRole {
+  VIEWER
+  EDITOR
+  OWNER
+}
+
+/// 文档状态：删除后进入回收站
+enum DocDocumentStatus {
+  ACTIVE
+  DELETED
+}
+
+/// 版本动作：新建 / 编辑 / 恢复 / 上传新版本
+enum DocVersionAction {
+  CREATE
+  UPDATE
+  RESTORE
+  UPLOAD
+}
+
+/// 变更流动作
+enum DocActivityAction {
+  CREATE
+  UPDATE
+  DELETE
+  RESTORE
+  MOVE
+  RENAME
+  PURGE
+}
+
+/// 解析产物类型
+enum DocArtifactKind {
+  TEXT
+  AST
+  THUMBNAIL
+}
+
+/// 订阅目标：空间或单篇文档
+enum DocSubscriptionTarget {
+  SPACE
+  DOCUMENT
+}
+
+/// 评审状态：提交 → 通过 / 驳回
+enum DocReviewStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+/// 内容寻址 blob：sha256 主键，天然去重
+model DocBlob {
+  sha       String   @id @db.VarChar(64)
+  size      Int
+  mimeType  String?  @db.VarChar(100)
+  refCount  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  versions  DocVersion[]
+  artifacts DocArtifact[]
+
+  @@map("doc_blob")
+}
+
+/// 文档空间
+model DocSpace {
+  id          String             @id @default(cuid())
+  name        String             @db.VarChar(100)
+  slug        String             @unique @db.VarChar(100)
+  description String?            @db.VarChar(500)
+  visibility  DocSpaceVisibility @default(INTERNAL)
+  status      DocSpaceStatus     @default(ACTIVE)
+  ownerId     String             @db.VarChar(64)
+  createdAt   DateTime           @default(now())
+  createdBy   String             @default("system") @db.VarChar(64)
+  updatedAt   DateTime           @updatedAt
+  /// 软删除：非空即已删除
+  deletedAt   DateTime?
+  deletedBy   String?            @db.VarChar(64)
+
+  folders     DocFolder[]
+  documents   DocDocument[]
+  members     DocSpaceMember[]
+  activities  DocActivity[]
+  assets      DocAsset[]
+  searchIndex DocSearchIndex[]
+
+  @@index([ownerId])
+  @@index([deletedAt])
+  @@map("doc_space")
+}
+
+/// 空间成员：VIEWER / EDITOR / OWNER
+model DocSpaceMember {
+  spaceId   String
+  userId    String
+  role      DocSpaceMemberRole @default(VIEWER)
+  createdAt DateTime           @default(now())
+  createdBy String             @default("system") @db.VarChar(64)
+
+  space DocSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([spaceId, userId])
+  @@index([userId])
+  @@map("doc_space_member")
+}
+
+/// 目录树：支持空目录；path 为空间内全路径
+model DocFolder {
+  id        String    @id @default(cuid())
+  spaceId   String
+  parentId  String?
+  name      String    @db.VarChar(255)
+  path      String    @db.VarChar(1000)
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now())
+  createdBy String    @default("system") @db.VarChar(64)
+  updatedAt DateTime  @updatedAt
+  /// 软删除：非空即已删除；活跃 path 由部分唯一索引约束
+  deletedAt DateTime?
+  deletedBy String?   @db.VarChar(64)
+
+  space     DocSpace      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  parent    DocFolder?    @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  DocFolder[]   @relation("FolderTree")
+  documents DocDocument[]
+
+  @@index([spaceId, parentId])
+  @@index([deletedAt])
+  @@map("doc_folder")
+}
+
+/// 文档：当前版本、路径与回收站状态
+model DocDocument {
+  id               String            @id @default(cuid())
+  spaceId          String
+  folderId         String?
+  /// 空间内全路径（含文件名）
+  path             String            @db.VarChar(1000)
+  name             String            @db.VarChar(255)
+  ext              String            @db.VarChar(20)
+  currentVersionId String?           @unique
+  currentVersionNo Int               @default(0)
+  size             Int               @default(0)
+  ownerId          String            @db.VarChar(64)
+  status           DocDocumentStatus @default(ACTIVE)
+  createdAt        DateTime          @default(now())
+  createdBy        String            @default("system") @db.VarChar(64)
+  updatedAt        DateTime          @updatedAt
+  /// 软删除：进入回收站
+  deletedAt        DateTime?
+  deletedBy        String?           @db.VarChar(64)
+  /// 自动清理时间（默认删除后 30 天）
+  purgeAt          DateTime?
+
+  space          DocSpace         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  folder         DocFolder?       @relation(fields: [folderId], references: [id], onDelete: Restrict)
+  currentVersion DocVersion?      @relation("DocCurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  versions       DocVersion[]
+  activities     DocActivity[]
+  searchIndex    DocSearchIndex[]
+  comments       DocComment[]
+  reviews        DocReview[]
+
+  @@index([spaceId, folderId])
+  @@index([deletedAt])
+  @@index([purgeAt])
+  @@map("doc_document")
+}
+
+/// 版本：只增不减；恢复 = 用旧 blob 生成新版本
+model DocVersion {
+  id         String           @id @default(cuid())
+  documentId String
+  versionNo  Int
+  blobSha    String           @db.VarChar(64)
+  size       Int
+  message    String           @default("") @db.VarChar(1000)
+  authorId   String?          @db.VarChar(64)
+  authorName String           @default("") @db.VarChar(100)
+  action     DocVersionAction @default(UPDATE)
+  changeStat Json?
+  createdAt  DateTime         @default(now())
+
+  document    DocDocument     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  blob        DocBlob         @relation(fields: [blobSha], references: [sha], onDelete: Restrict)
+  currentFor  DocDocument?    @relation("DocCurrentVersion")
+  searchIndex DocSearchIndex?
+  reviews     DocReview[]
+
+  @@unique([documentId, versionNo])
+  @@index([blobSha])
+  @@index([createdAt])
+  @@map("doc_version")
+}
+
+/// 变更流水：谁 / 何时 / 哪个文档 / 什么动作
+model DocActivity {
+  id         String            @id @default(cuid())
+  spaceId    String
+  documentId String?
+  actorId    String?           @db.VarChar(64)
+  actorName  String?           @db.VarChar(100)
+  action     DocActivityAction
+  summary    String?           @db.VarChar(500)
+  detail     Json?
+  createdAt  DateTime          @default(now())
+
+  space    DocSpace     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  /// 文档彻底删除后仍保留 PURGE 流水（documentId 置空，summary 留名称）
+  document DocDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([spaceId, createdAt])
+  @@index([documentId, createdAt])
+  @@index([actorId])
+  @@map("doc_activity")
+}
+
+/// 评审记录：某一版本提交评审后的结论与意见
+model DocReview {
+  id            String          @id @default(cuid())
+  documentId    String
+  versionId     String
+  versionNo     Int
+  submitterId   String          @db.VarChar(64)
+  submitterName String          @db.VarChar(100)
+  reviewerId    String?         @db.VarChar(64)
+  reviewerName  String?         @db.VarChar(100)
+  status        DocReviewStatus @default(SUBMITTED)
+  comment       String?         @db.VarChar(1000)
+  createdAt     DateTime        @default(now())
+  reviewedAt    DateTime?
+
+  document DocDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version  DocVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+  @@index([status])
+  @@map("doc_review")
+}
+
+/// 富文本图片归属：空间 + sha256，用于权限校验与引用统计
+model DocAsset {
+  id         String   @id @default(cuid())
+  spaceId    String
+  sha256     String   @db.VarChar(64)
+  ext        String   @db.VarChar(20)
+  mimeType   String   @db.VarChar(100)
+  size       Int
+  uploadedBy String   @db.VarChar(64)
+  refCount   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  space DocSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, sha256])
+  @@index([spaceId])
+  @@map("doc_asset")
+}
+
+/// 解析产物缓存：文本 / AST / 缩略图，按 blob + 提取器版本隔离
+model DocArtifact {
+  id               String          @id @default(cuid())
+  blobSha          String          @db.VarChar(64)
+  kind             DocArtifactKind
+  extractorVersion String          @db.VarChar(50)
+  artifactSha      String?         @db.VarChar(64)
+  meta             Json?
+  createdAt        DateTime        @default(now())
+
+  blob DocBlob @relation(fields: [blobSha], references: [sha], onDelete: Cascade)
+
+  @@unique([blobSha, kind, extractorVersion])
+  @@index([artifactSha])
+  @@map("doc_artifact")
+}
+
+/// 全文检索索引：按版本存标题 + 纯文本正文，历史版本可检索
+model DocSearchIndex {
+  id         String   @id @default(cuid())
+  spaceId    String
+  documentId String
+  versionId  String   @unique
+  versionNo  Int
+  title      String   @db.VarChar(255)
+  ext        String   @db.VarChar(20)
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  space    DocSpace    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  document DocDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version  DocVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId])
+  @@index([documentId, versionNo])
+  @@map("doc_search_index")
+}
+
+/// 文档评论：不进入版本；可回复、可段落锚定
+model DocComment {
+  id         String   @id @default(cuid())
+  documentId String
+  parentId   String?
+  /// 评论时的当前版本号，便于追溯上下文
+  versionNo  Int?
+  /// 段落锚点：{ blockIndex, quote }
+  anchor     Json?
+  content    String   @db.Text
+  authorId   String   @db.VarChar(64)
+  authorName String   @db.VarChar(100)
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document DocDocument  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  parent   DocComment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  DocComment[] @relation("CommentThread")
+
+  @@index([documentId, createdAt])
+  @@index([parentId])
+  @@map("doc_comment")
+}
+
+/// 订阅：用户订阅空间或文档，新版本/删除/恢复时通知
+model DocSubscription {
+  id         String                @id @default(cuid())
+  userId     String                @db.VarChar(64)
+  targetType DocSubscriptionTarget
+  targetId   String                @db.VarChar(64)
+  createdAt  DateTime              @default(now())
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("doc_subscription")
+}
+
+/// 站内通知：只允许本人读取/标记已读
+model DocNotification {
+  id         String    @id @default(cuid())
+  userId     String    @db.VarChar(64)
+  /// VERSION_CREATED / DOCUMENT_DELETED / DOCUMENT_RESTORED / COMMENT_REPLIED
+  type       String    @db.VarChar(50)
+  title      String    @db.VarChar(200)
+  body       String?   @db.VarChar(500)
+  documentId String?   @db.VarChar(64)
+  spaceId    String?   @db.VarChar(64)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("doc_notification")
 }
 
 /// 操作审计日志：记录所有写操作（含失败），不参与软删除

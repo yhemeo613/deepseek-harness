@@ -1,0 +1,72 @@
+{
+  "id": "P3-401",
+  "title": "建立文档平台数据模型：空间/目录/文档/blob/版本/变更/资产",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#9-数据模型",
+    "docs/20-文档版本管理系统PRD.md#4-领域模型与状态"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/prisma/schema.prisma",
+      "apps/server/prisma/migrations/**",
+      "apps/server/src/prisma/prisma.service.ts",
+      "apps/server/src/common/prisma/soft-delete.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/web/**",
+      "apps/server/src/docs/**",
+      "packages/contracts/**"
+    ]
+  },
+  "acceptance": [
+    "新增 DocSpace/DocFolder/DocDocument/DocBlob/DocVersion/DocActivity/DocAsset/DocSpaceMember 模型",
+    "DocVersion 使用 versionNo + action，不依赖 commit/ref；版本号按文档单调递增",
+    "活跃文档 path 使用部分唯一索引；目录在空间内 path 唯一，软删不占用唯一键",
+    "prisma validate 通过，迁移可应用；soft-delete 集合与 PrismaService getter 同步更新"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server prisma:generate",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "owner": "orchestrator-main",
+  "attempts": 0,
+  "claimedAt": "2026-12-15T10:40:00Z",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "ready",
+      "at": "2026-12-15T10:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T10:40:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T10:58:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T11:02:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T11:05:00Z"
+    }
+  ],
+  "approvals": {
+    "security": "用户 2026-12-15 指令：重建内部文档平台（自建存储与版本模型），批准 schema 与迁移范围"
+  },
+  "notes": "高风险路径：schema/迁移。先落数据模型，后续 402/403/404 才能在稳定模型上并行。",
+  "completedAt": "2026-12-15T11:05:00Z"
+}

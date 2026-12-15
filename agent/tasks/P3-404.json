@@ -1,0 +1,60 @@
+{
+  "id": "P3-404",
+  "title": "实现文档 CRUD、保存即版本与乐观锁",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [
+    "P3-401",
+    "P3-402",
+    "P3-403"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#5-功能需求",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/dto/**",
+      "apps/server/src/docs/docs.module.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/prisma/**",
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "POST /spaces/:id/documents 创建文档并生成 V1（CREATE）",
+    "POST /documents/:id/versions 保存新版本；baseVersionId 不一致返回 409 DOCS_409_VERSION_CONFLICT",
+    "版本号按文档单调递增；blob/version/activity 在同一事务内写入",
+    "删除为软删并写 DELETE 变更；重命名/移动后历史路径连续可追溯"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- documents",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "3d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T11:50:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T11:55:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T12:00:00Z"
+    }
+  ],
+  "completedAt": "2026-12-15T12:00:00Z",
+  "notes": " 集成验证：build + docs 测试 + HTTP 冒烟（V1→V2、409、变更流）。"
+}

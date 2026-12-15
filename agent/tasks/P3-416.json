@@ -1,0 +1,67 @@
+{
+  "id": "P3-416",
+  "title": "实现评审流：提交 → 评审 → 发布",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "owner": "agent-review",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T16:20:00Z",
+  "dependsOn": [
+    "P3-404",
+    "P3-409"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#2-用户与角色"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/review/**",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/server/prisma/schema.prisma",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "docs/20-文档版本管理系统PRD.md"
+    ]
+  },
+  "acceptance": [
+    "文档版本可提交评审，记录提交人/评审人/结论",
+    "评审通过后发布，未通过退回并保留意见",
+    "评审状态与权限码 docs:review:* 落地",
+    "评审历史进入文档时间线"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- review",
+    "pnpm --filter @harness/web build"
+  ],
+  "estimate": "4d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T16:20:00Z",
+      "by": "agent-review"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T16:45:00Z",
+      "by": "agent-review"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T16:50:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T16:55:00Z"
+    }
+  ],
+  "notes": "新增 DocReview 模型与 20261215200000_doc_review 迁移（已 migrate deploy + generate）；seed 增加 docs:review:read/submit/approve（59 节点），六岗位可读、产品/项目经理可提交、仅项目经理可通过/驳回。后端 ReviewModule 四接口：POST /docs/documents/:id/reviews（409 DOCS_409_REVIEW_PENDING）、GET /docs/documents/:id/reviews、POST /docs/reviews/:id/approve|reject（409 DOCS_409_REVIEW_STATUS，驳回意见必填），写 DocActivity action=UPDATE 并落审计。前端新增 api/docs-reviews.ts、ReviewPanel.vue 与 DocViewer「评审」Tab。验证：server 277 tests 全通过（review 7 条 + seed 15 条）、server build、contracts build、web build、改动 web 文件 eslint 通过、db:seed 输出 59 权限。 HTTP 实测：bob 提交 V7 评审 SUBMITTED → 重复提交 409 REVIEW_PENDING → admin 通过 APPROVED，活动流「提交评审 V7」「评审通过 V7」；seed 59 权限；review/seed 22 tests 通过。",
+  "completedAt": "2026-12-15T16:55:00Z"
+}

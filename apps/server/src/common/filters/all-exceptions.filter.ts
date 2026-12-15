@@ -37,6 +37,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let status = 500;
     let message = '服务器内部错误';
+    let errorCode: string | null = null;
     let errors: ApiEnvelope['errors'] = null;
 
     if (exception instanceof HttpException) {
@@ -46,6 +47,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = body;
       } else if (body && typeof body === 'object') {
         const b = body as Record<string, unknown>;
+        if (typeof b.code === 'string') {
+          errorCode = b.code;
+        }
         message = (b.message as string) ?? exception.message;
         if (b.issues) {
           errors = b.issues as ApiEnvelope['errors'];
@@ -78,6 +82,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     response.status(status).json({
       code: status,
+      errorCode,
       message,
       data: null,
       errors,

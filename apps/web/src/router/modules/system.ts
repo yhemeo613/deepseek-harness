@@ -26,7 +26,6 @@ export const systemRoutes: AppRouteRecord = {
       component: '/system/user',
       meta: {
         title: '成员管理',
-        icon: 'ri:user-line',
         keepAlive: true,
         roles: ['R_SUPER', 'R_ADMIN', 'R_USER'],
         permissions: ['system:user:read']
@@ -38,7 +37,6 @@ export const systemRoutes: AppRouteRecord = {
       component: '/system/role',
       meta: {
         title: '角色管理',
-        icon: 'ri:user-settings-line',
         keepAlive: true,
         roles: ['R_SUPER', 'R_ADMIN', 'R_USER'],
         permissions: ['system:role:read']
@@ -50,7 +48,6 @@ export const systemRoutes: AppRouteRecord = {
       component: '/system/menu',
       meta: {
         title: '菜单权限',
-        icon: 'ri:menu-line',
         keepAlive: true,
         roles: ['R_SUPER', 'R_ADMIN', 'R_USER'],
         permissions: ['system:menu:read']
@@ -62,7 +59,6 @@ export const systemRoutes: AppRouteRecord = {
       component: '/system/org',
       meta: {
         title: '组织架构',
-        icon: 'ri:building-2-line',
         keepAlive: true,
         roles: ['R_SUPER', 'R_ADMIN', 'R_USER'],
         permissions: ['system:org:read']
@@ -74,7 +70,6 @@ export const systemRoutes: AppRouteRecord = {
       component: '/system/log',
       meta: {
         title: '日志审计',
-        icon: 'ri:file-list-3-line',
         keepAlive: true,
         roles: ['R_SUPER', 'R_ADMIN', 'R_USER'],
         permissions: ['system:log:read']

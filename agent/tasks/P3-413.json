@@ -1,0 +1,72 @@
+{
+  "id": "P3-413",
+  "title": "实现文档评论与订阅通知",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "dependsOn": [
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#59-评论与订阅p2"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/prisma/migrations/**",
+      "apps/server/prisma/schema.prisma",
+      "apps/server/prisma/seed.spec.ts",
+      "apps/server/prisma/seed.ts",
+      "apps/server/src/docs/collab/**",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/search/**",
+      "apps/web/src/api/docs.ts",
+      "apps/web/src/router/modules/docs.ts",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md",
+      "packages/contracts/src/index.ts"
+    ],
+    "deny": [
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "文档级/段落级评论 CRUD，评论不进入版本",
+    "订阅空间/文档，新版本/删除/恢复产生通知",
+    "通知可标记已读，按用户隔离",
+    "越权评论/订阅返回 403"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- collab",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "3d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T14:50:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T15:20:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T15:25:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T15:30:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T14:50:00Z",
+  "notes": "doc_comment/doc_subscription/doc_notification 三表；评论一级回复、版本上下文与段落锚点；订阅空间/文档；版本/删除/恢复/评论通知订阅者与被回复者。权限树 56 节点，六岗位可协作。HTTP 闭环通过；浏览器评论 Tab/通知页/未读角标正常；server 236 tests、web/contracts build 通过。",
+  "completedAt": "2026-12-15T15:30:00Z"
+}

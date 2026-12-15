@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { SystemModule } from './system/system.module.js';
+import { DocsModule } from './docs/docs.module.js';
 import { AuditModule } from './common/audit/audit.module.js';
 
 /**
@@ -56,6 +57,7 @@ import { AuditModule } from './common/audit/audit.module.js';
     UsersModule,
     PostsModule,
     SystemModule,
+    DocsModule,
   ],
 })
 export class AppModule {}

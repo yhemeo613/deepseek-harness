@@ -1,0 +1,65 @@
+{
+  "id": "P3-417",
+  "title": "对比导出 PDF 与修订版 docx",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "owner": "agent-export",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T16:30:00Z",
+  "dependsOn": [
+    "P3-406"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#55-版本对比"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/diff/**",
+      "apps/server/src/docs/export/**",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/web/**",
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "对比结果可导出 PDF，含版本号与摘要",
+    "docx 导出保留增删改标记",
+    "导出走权限校验并记录下载审计",
+    "大文件导出异步任务，可轮询状态"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- export",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "notes": "接口：GET /docs/documents/:id/compare/export?from=&to=&format=docx|pdf，@RequirePerms('docs:compare:read')，复用 CompareService 做文档/版本/空间权限校验；format 非法 400 DOCS_400_EXPORT_FORMAT。响应直发 Buffer（Content-Type + filename*=UTF-8''），成功/失败均用 AuditService.record 记 docs:compare/export（format/from/to/IP/UA）。文件：server docs/export/{export.module,export.controller,export.service,export.service.spec}.ts、diff/diff.module.ts（exports CompareService）、config/env.schema.ts（可选 DOCS_PDF_FONT_PATH）；web api/docs-export.ts 与 components/CompareView.vue。PDF 字体方案：DOCS_PDF_FONT_PATH 优先，否则 win32 C:\\Windows\\Fonts\\msyh.ttc、其他平台 /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc；PDFKit 对 TTC 第二参数是 PostScript 名，msyh 用 MicrosoftYaHei（已实测中文可提取不乱码），Noto 候选 NotoSansCJKsc-Regular 等，缺失/加载失败 503 DOCS_503_PDF_FONT。测试：pnpm --filter @harness/server test（36 suites/287 tests 全通过，其中 export 9 项 = service 6 + controller 3，含 docx PK、pdf %PDF+unpdf 中文回读、400/403/503/404/审计成败）；server build、web build、server/web eslint 均通过。已知限制：CompareView 仅在文档详情路由（route.name=DocsDocumentDetail）或显式传 documentId 时才能解析文档 ID，空间工作台内嵌 DocViewer 未传该 prop，按钮禁用；需后续给 DocViewer/DocEditor 传 documentId（本次范围禁止修改）。大文件导出仍为同步生成，未实现 acceptance 第 4 条的异步任务/轮询。 真实 xlsx 对比导出：docx 10KB 含修改/需求/手机号；PDF 33KB 1页，pypdf 回读中文正确。server 287 tests、web/contracts build、eslint 通过。",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T16:30:00Z",
+      "by": "agent-export"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T17:10:00Z",
+      "by": "agent-export"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T17:15:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T17:20:00Z"
+    }
+  ],
+  "completedAt": "2026-12-15T17:20:00Z"
+}

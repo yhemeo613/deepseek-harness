@@ -1,0 +1,65 @@
+{
+  "id": "P3-407",
+  "title": "实现变更流与删除追溯",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": [
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#5-功能需求",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/activity/**",
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/server/prisma/schema.prisma",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "GET /spaces/:id/activities 返回谁/何时/动作/文档/摘要",
+    "GET /documents/:id/activities 返回文档时间线（含创建/更新/重命名/移动/删除/恢复）",
+    "删除记录包含删除人、时间与原目录",
+    "支持按人/动作/时间范围过滤与分页"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- activity",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T11:40:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T11:50:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T11:55:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T12:00:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T11:40:00Z",
+  "completedAt": "2026-12-15T12:00:00Z",
+  "notes": " 集成验证：build + docs 测试 + HTTP 冒烟（V1→V2、409、变更流）。"
+}

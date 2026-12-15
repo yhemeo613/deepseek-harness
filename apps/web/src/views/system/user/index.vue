@@ -1,24 +1,57 @@
 <!-- 成员管理：/system/users（分页 / 创建 / 编辑 / 角色 / 启停 / 重置密码 / 删除） -->
 <template>
   <div class="p-4">
-    <ElCard shadow="never">
-      <template #header>
-        <div class="flex flex-wrap items-center gap-2">
-          <ElInput v-model="query.q" placeholder="用户名/姓名/邮箱" clearable class="!w-56" />
-          <ElSelect v-model="query.orgId" placeholder="部门" clearable class="!w-44">
-            <ElOption v-for="org in orgOptions" :key="org.id" :label="org.name" :value="org.id" />
-          </ElSelect>
-          <ElSelect v-model="query.isActive" placeholder="状态" clearable class="!w-32">
-            <ElOption label="启用" :value="true" />
-            <ElOption label="禁用" :value="false" />
-          </ElSelect>
-          <ElButton type="primary" @click="reload">查询</ElButton>
-          <ElButton @click="resetQuery">重置</ElButton>
-          <ElButton v-auth="'system:user:create'" type="success" @click="openCreate">
-            新增成员
-          </ElButton>
+    <div class="flex flex-col gap-4 lg:flex-row">
+      <!-- 左侧组织架构 -->
+      <ElCard class="w-full shrink-0 lg:w-[280px]" shadow="never">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium">组织架构</span>
+            <ElTag size="small" type="info" effect="plain">{{ total }} 人</ElTag>
+          </div>
+        </template>
+
+        <ElInput
+          v-model="orgFilter"
+          placeholder="搜索部门"
+          clearable
+          size="small"
+          class="mb-2"
+        />
+        <div class="org-tree-panel">
+          <ElTree
+            ref="orgTreeRef"
+            :data="orgTreeData"
+            node-key="id"
+            :props="{ label: 'name', children: 'children' }"
+            default-expand-all
+            highlight-current
+            :current-node-key="currentOrgKey"
+            :expand-on-click-node="false"
+            :filter-node-method="filterOrgNode"
+            @node-click="handleOrgClick"
+          />
         </div>
-      </template>
+      </ElCard>
+
+      <!-- 右侧成员列表 -->
+      <ElCard class="min-w-0 flex-1" shadow="never">
+        <template #header>
+          <div class="flex flex-wrap items-center gap-2">
+            <ElInput v-model="query.q" placeholder="用户名/姓名/邮箱" clearable class="!w-56" />
+            <ElSelect v-model="query.isActive" placeholder="状态" clearable class="!w-32">
+              <ElOption label="启用" :value="true" />
+              <ElOption label="禁用" :value="false" />
+            </ElSelect>
+            <ElButton type="primary" @click="reload">查询</ElButton>
+            <ElButton @click="resetQuery">重置</ElButton>
+            <div class="flex-1" />
+            <span class="text-xs text-gray-400">当前：{{ currentOrgName }}</span>
+            <ElButton v-auth="'system:user:create'" type="success" @click="openCreate">
+              新增成员
+            </ElButton>
+          </div>
+        </template>
 
       <ElTable v-loading="loading" :data="items" border stripe>
         <ElTableColumn label="用户名" width="130">
@@ -98,7 +131,8 @@
           @size-change="reload"
         />
       </div>
-    </ElCard>
+      </ElCard>
+    </div>
 
     <!-- 新增 / 编辑 -->
     <ElDialog v-model="formVisible" :title="editing ? '编辑成员' : '新增成员'" width="520px">
@@ -115,10 +149,14 @@
         <ElFormItem label="姓名">
           <ElInput v-model="form.name" />
         </ElFormItem>
-        <ElFormItem label="部门">
+        <!-- 已从左侧组织树选定部门时，新增直接继承，不再重复选择 -->
+        <ElFormItem v-if="editing || !query.orgId" label="部门">
           <ElSelect v-model="form.orgId" clearable class="w-full">
             <ElOption v-for="org in orgOptions" :key="org.id" :label="org.name" :value="org.id" />
           </ElSelect>
+        </ElFormItem>
+        <ElFormItem v-else label="部门">
+          <span class="text-sm text-gray-600">{{ currentOrgName }}</span>
         </ElFormItem>
         <ElFormItem v-if="!editing" label="角色">
           <ElSelect v-model="form.roleIds" multiple class="w-full">
@@ -165,8 +203,8 @@
 </template>
 
 <script setup lang="ts">
-  import { onMounted, reactive, ref } from 'vue'
-  import { ElMessage, ElMessageBox, type FormInstance } from 'element-plus'
+  import { computed, onMounted, reactive, ref, watch } from 'vue'
+  import { ElMessage, ElMessageBox, type FormInstance, type TreeInstance } from 'element-plus'
   import {
     fetchAssignUserRoles,
     fetchCreateUser,
@@ -182,6 +220,12 @@
 
   defineOptions({ name: 'User' })
 
+  interface OrgTreeOption {
+    id: string
+    name: string
+    children?: OrgTreeOption[]
+  }
+
   const loading = ref(false)
   const saving = ref(false)
   const items = ref<SystemUser[]>([])
@@ -196,6 +240,17 @@
 
   const orgOptions = ref<Array<{ id: string; name: string }>>([])
   const roleOptions = ref<Role[]>([])
+
+  const orgTreeRef = ref<TreeInstance>()
+  const orgTreeData = ref<OrgTreeOption[]>([])
+  const orgFilter = ref('')
+  const currentOrgKey = ref('__all__')
+
+  const currentOrgName = computed(() =>
+    query.orgId
+      ? (orgOptions.value.find((org) => org.id === query.orgId)?.name ?? '全部成员')
+      : '全部成员'
+  )
 
   const formRef = ref<FormInstance>()
   const formVisible = ref(false)
@@ -230,6 +285,30 @@
     return acc
   }
 
+  function toOrgTreeOptions(nodes: OrgNode[]): OrgTreeOption[] {
+    return nodes.map((node) => ({
+      id: node.id,
+      name: node.name,
+      children: node.children?.length ? toOrgTreeOptions(node.children) : undefined
+    }))
+  }
+
+  function filterOrgNode(value: string, data: Record<string, unknown>): boolean {
+    return !value || String(data.name ?? '').includes(value)
+  }
+
+  watch(orgFilter, (value) => {
+    orgTreeRef.value?.filter(value)
+  })
+
+  function handleOrgClick(raw: Record<string, unknown>): void {
+    const data = raw as unknown as OrgTreeOption
+    currentOrgKey.value = data.id
+    query.orgId = data.id === '__all__' ? undefined : data.id
+    query.page = 1
+    void reload()
+  }
+
   async function reload(): Promise<void> {
     loading.value = true
     try {
@@ -252,6 +331,8 @@
     query.orgId = undefined
     query.isActive = undefined
     query.page = 1
+    currentOrgKey.value = '__all__'
+    orgTreeRef.value?.setCurrentKey('__all__')
     void reload()
   }
 
@@ -262,7 +343,8 @@
       email: '',
       password: '',
       name: '',
-      orgId: null,
+      // 左侧组织树已选中具体部门时直接继承，避免重复选择
+      orgId: query.orgId ?? null,
       roleIds: []
     })
     formVisible.value = true
@@ -369,7 +451,18 @@
       }))
     ])
     orgOptions.value = flattenOrg(orgTree)
+    orgTreeData.value = [
+      { id: '__all__', name: '全部成员', children: toOrgTreeOptions(orgTree) }
+    ]
     roleOptions.value = roles.items
     await reload()
   })
 </script>
+
+<style scoped>
+  .org-tree-panel {
+    min-height: 420px;
+    max-height: calc(100vh - 320px);
+    overflow: auto;
+  }
+</style>

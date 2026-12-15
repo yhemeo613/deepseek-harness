@@ -1,0 +1,60 @@
+{
+  "id": "P3-411",
+  "title": "清理回滚残留并迁移历史数据到新模型",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 2,
+  "dependsOn": [
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#15-里程碑与工时"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/prisma/migrations/**",
+      "apps/server/src/docs/**",
+      "apps/server/src/app.module.ts",
+      "apps/web/src/**",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "docs/20-文档版本管理系统PRD.md"
+    ]
+  },
+  "acceptance": [
+    "删除 Git/SVN 时代残留代码、路由与依赖，仓库无失效引用",
+    "历史文档 blob 迁入 BlobStore，versionNo 按文档重排",
+    "迁移写 activity 记录来源与结果",
+    "迁移 dry-run 对账（数量/大小/hash）通过"
+  ],
+  "verify": [
+    "pnpm build",
+    "pnpm --filter @harness/server test"
+  ],
+  "estimate": "1d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T12:15:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T12:20:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T12:25:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T12:15:00Z",
+  "completedAt": "2026-12-15T12:25:00Z",
+  "notes": "回滚已清理 Git/SVN 残留：server/web/contracts 扫描 DocSource/DocUserBinding/GitClient/doc_credential 均为 0；无历史文档数据需迁移。对现有冒烟数据对账：versions_missing_blob=0、wrong_current_version=0、wrong_version_no=0。不适用旧 blob 搬迁。"
+}

@@ -31,6 +31,7 @@
     "docker:down": "docker compose down"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
@@ -40,14 +41,19 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
+    "docx": "^9.16.2",
     "dotenv": "^18.0.10",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
     "ioredis": "^6.2.0",
     "nestjs-pino": "^5.3.2",
+    "pdfkit": "^0.21.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "prisma": "^7.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -57,7 +63,9 @@
     "@nestjs/testing": "^12.6.3",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.20.8",
+    "@types/pdfkit": "^0.17.7",
     "@types/supertest": "^6.0.3",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
@@ -71,17 +79,35 @@
     "typescript-eslint": "^8.76.0"
   },
   "jest": {
-    "moduleFileExtensions": ["js", "json", "ts"],
-    "roots": ["<rootDir>/src", "<rootDir>/prisma"],
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "roots": [
+      "<rootDir>/src",
+      "<rootDir>/prisma"
+    ],
     "testRegex": ".*\\.spec\\.ts$",
-    "extensionsToTreatAsEsm": [".ts"],
+    "extensionsToTreatAsEsm": [
+      ".ts"
+    ],
     "transform": {
-      "^.+\\.ts$": ["ts-jest", { "useESM": true }]
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "useESM": true
+        }
+      ]
     },
     "moduleNameMapper": {
       "^(\\.{1,2}/.*)\\.js$": "$1"
     },
-    "collectCoverageFrom": ["src/**/*.ts", "!src/main.ts", "!src/generated/**"],
+    "collectCoverageFrom": [
+      "src/**/*.ts",
+      "!src/main.ts",
+      "!src/generated/**"
+    ],
     "coverageDirectory": "./coverage",
     "testEnvironment": "node",
     "clearMocks": true

@@ -1,0 +1,66 @@
+{
+  "id": "P3-405",
+  "title": "实现富文本编辑器与新建/编辑前端",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "owner": "agent-web",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T12:05:00Z",
+  "priority": 1,
+  "dependsOn": [
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#6-前端页面设计",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/web/src/views/docs/**",
+      "apps/web/src/api/docs.ts",
+      "apps/web/src/router/modules/docs.ts",
+      "packages/contracts/src/index.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/**"
+    ]
+  },
+  "acceptance": [
+    "空间页可新建文档：选择目录、填标题、富文本正文",
+    "复用 ArtWangEditor；保存调用创建/保存版本接口并展示 V1/Vn+1",
+    "409 冲突时保留用户输入并提示刷新对比",
+    "图片按钮调用上传接口并把稳定内部 URL 插入正文"
+  ],
+  "verify": [
+    "pnpm --filter @harness/web build"
+  ],
+  "estimate": "3d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T12:05:00Z",
+      "by": "agent-web"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T13:10:00Z",
+      "by": "agent-web"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T13:15:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T13:20:00Z"
+    }
+  ],
+  "notes": "前端完成：views/docs/components/DocEditor.vue 复用 ArtWangEditor 全屏编辑；新建调 POST /docs/spaces/:id/documents 显示 V1，编辑调 POST /documents/:id/versions 显示当前 Vn/保存后 Vn+1；409 保留正文并弹出冲突面板，可查看差异（compare）/加载最新/用本地覆盖；图片 customUpload 调 POST /docs/spaces/:id/assets（≤5MB）插入响应 url。API 封装 apps/web/src/api/docs.ts，类型追加至 packages/contracts/src/index.ts。验证：pnpm --filter @harness/web build 通过；eslint src/views/docs src/api/docs.ts src/router/modules/docs.ts 通过（web 无 lint:check 脚本）。 浏览器验收：空间列表/工作台/目录树/详情预览/对比/变更流/回收站/编辑器建 V1 与保存 V3/409 冲突面板均正常；目录树重复根节点已修。",
+  "completedAt": "2026-12-15T13:20:00Z"
+}

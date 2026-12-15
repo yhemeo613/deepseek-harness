@@ -1,0 +1,72 @@
+{
+  "id": "P3-403",
+  "title": "实现空间与目录树 API：手动建空间、空目录、移动重命名",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "owner": "agent-spaces",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T11:10:00Z",
+  "priority": 2,
+  "dependsOn": [
+    "P3-401"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#5-功能需求",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/spaces/**",
+      "apps/server/src/docs/folders/**",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/server/src/docs/dto/**",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/prisma/**",
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "POST /docs/spaces 手动创建空间；GET /docs/spaces 返回用户可见空间",
+    "POST /docs/spaces/:id/folders 创建空目录，空目录在树接口中可见",
+    "PATCH /folders/:id 支持重命名/移动，写 MOVE 变更记录",
+    "非空目录删除返回 409；同空间内路径/重名有校验"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- folders",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T11:10:00Z",
+      "by": "agent-spaces"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T11:52:00Z",
+      "by": "agent-spaces"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T11:50:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T11:55:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T12:00:00Z"
+    }
+  ],
+  "notes": "实现文件：apps/server/src/docs/spaces/{spaces.controller.ts,spaces.service.ts,folders.controller.ts,folders.service.ts,error.util.ts,spaces.module.ts}、apps/server/src/docs/dto/spaces.dto.ts；单测 apps/server/src/docs/spaces/{spaces.service.spec.ts,folders.service.spec.ts}（2 suites / 10 tests）。测试命令：cd apps/server && node --experimental-vm-modules node_modules/jest/bin/jest.js src/docs/spaces（直接 pnpm exec jest 会因 ESM 报错，需 node 标志）；构建：cd apps/server && pnpm build 通过。未接入 @RequirePerms，待 P3-409。未 commit/push。 集成验证：build + docs 测试 + HTTP 冒烟（V1→V2、409、变更流）。",
+  "completedAt": "2026-12-15T12:00:00Z"
+}

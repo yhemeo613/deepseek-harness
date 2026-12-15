@@ -22,6 +22,11 @@ apps/server/src/generated/
 # 本地工具状态
 .mimosa/
 apps/web/.mimosa/
+.playwright-mcp/
+
+# 文档平台本地数据：BlobStore 内容寻址目录（可重建，不入库）
+apps/server/.data/
+apps/server/data/
 
 # logs & misc
 *.log

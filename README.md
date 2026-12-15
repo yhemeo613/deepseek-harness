@@ -113,7 +113,7 @@ pnpm docker:up
 #    必填：DATABASE_URL / REDIS_URL / JWT_ACCESS_SECRET / JWT_REFRESH_SECRET
 #         SUPER_ADMIN_INIT_PASSWORD（本地可用 admin123，生产必须强口令）
 
-# 4. 建库 + 种子（26 个权限节点、2 个内置角色、4 个部门、3 个演示账号）
+# 4. 建库 + 种子（56 个权限节点、8 个内置角色、4 个部门、3 个演示账号）
 pnpm db:deploy
 pnpm db:seed
 
@@ -412,13 +412,34 @@ pnpm --filter @harness/web build   # 产物 apps/web/dist
 | P2-202 | 日志审计查询接口 + 前端页面 | done |
 | P2-203 | 通知中心接入审计数据 / 概览精简 | done |
 | P2-204 | 个人中心页面 + 用户菜单调整 | done |
+| P3-401 | 文档平台数据模型：空间/目录/文档/blob/版本/变更/资产 | done |
+| P3-402 | 内容寻址 BlobStore：S3(MinIO) / 本地磁盘双实现 | done |
+| P3-403 | 空间与目录树 API（空目录、移动重命名、路径重算） | done |
+| P3-404 | 文档 CRUD、保存即版本、`baseVersionId` 乐观锁 | done |
+| P3-405 | 富文本编辑器与新建/编辑前端 | done |
+| P3-406 | 版本对比：HTML/docx/pdf 块级差异与缓存 | done |
+| P3-407 | 变更流与删除追溯 | done |
+| P3-408 | 回收站：软删除、恢复、确认清空、到期清理 | done |
+| P3-409 | docs 权限种子、空间成员、下载审计 | done |
+| P3-410 | 前端空间/目录树/详情/变更流/回收站整合 | done |
+| P3-411 | 旧代码清理与数据对账 | done |
+| P3-419 | MinIO 图片上传：内容寻址与权限读取 | done |
+| P3-412 | 全文检索：标题+正文+历史版本，带命中版本/落后版数 | done |
+| P3-415 | 规则版变更摘要：changeStat + 活动流/版本侧栏展示 | done |
+| P3-413 | 评论、订阅与站内通知（未读角标/全部已读） | done |
+| P3-414 | 文件上传 + xlsx/pptx 预览与 sheet/slide 对比 | done |
+| P3-416 | 评审流：提交 → 通过/驳回 + 活动记录 | done |
+| P3-417 | 对比导出 Word/PDF（中文字体、导出审计） | done |
+| P3-418 | 管理端：统计/清理任务/功能开关 | done |
 
 ## 十三、文档索引
 
 | 文档 | 内容 |
 |---|---|
 | [docs/10-权限系统规格.md](docs/10-权限系统规格.md) | 权限系统完整规格（验收依据） |
+| [docs/20-文档版本管理系统PRD.md](docs/20-文档版本管理系统PRD.md) | 内部文档平台 PRD v1.0（自建存储/版本、前端页面、后端流程、架构与逻辑图） |
 | [docs/modules/rbac.md](docs/modules/rbac.md) | 模块现状、API 清单、软删除与审计实现 |
+| [docs/modules/docs.md](docs/modules/docs.md) | 文档平台：数据模型、版本语义、存储、空间/目录 API 与并行工单边界 |
 | [docs/adr/ADR-004](docs/adr/ADR-004-表名模块前缀.md) | 表名模块前缀规范 |
 | [docs/adr/ADR-005](docs/adr/ADR-005-软删除与审计日志.md) | 软删除与操作审计决策 |
 | [docs/adr/ADR-006](docs/adr/ADR-006-前后端Monorepo与契约.md) | Monorepo 与接口契约 |

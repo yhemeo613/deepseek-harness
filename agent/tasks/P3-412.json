@@ -1,0 +1,72 @@
+{
+  "id": "P3-412",
+  "title": "实现全文检索：标题/正文/历史版本与版本位置",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "dependsOn": [
+    "P3-402",
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#57-搜索含历史版本",
+    "docs/20-文档版本管理系统PRD.md#105-搜索响应"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/prisma/migrations/**",
+      "apps/server/prisma/schema.prisma",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/search/**",
+      "apps/web/src/api/docs.ts",
+      "apps/web/src/router/modules/docs.ts",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md",
+      "packages/contracts/src/index.ts"
+    ],
+    "deny": [
+      "apps/server/prisma/**",
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "GET /docs/search?q=&spaceId=&ext=&includeHistory= 可用",
+    "结果含 hitVersionNo/currentVersionNo/behind/isCurrent，同文档多版本合并",
+    "历史命中返回该版本 vs 当前版本的对比入口信息",
+    "索引同步可重放；无 Meili 时降级为 PostgreSQL 检索且行为一致"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- search",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "3d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T13:30:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T14:00:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T14:05:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T14:10:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T13:30:00Z",
+  "notes": "doc_search_index 按版本索引标题+正文，pg_trgm GIN；创建/保存/恢复/重命名同步维护，admin reindex 可重放。HTTP 实测 q=V2 历史命中 V3、当前 V5、落后 2；includeHistory=false 为 0。前端 /docs/search 标注命中/当前/落后并高亮；历史结果点击自动预览 V3 且对比预置 V3→V5。测试：search 8 条通过；web/contracts build 通过。",
+  "completedAt": "2026-12-15T14:10:00Z"
+}

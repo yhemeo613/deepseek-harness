@@ -7,8 +7,9 @@ import { AuditContext } from '../audit/audit.context.js';
  * 设计：
  * 1. 读操作自动附加 deletedAt 为空的条件 —— 业务代码无需关心过滤；
  * 2. 对启用软删除的模型，物理 delete 直接拒绝，强制走 softDelete()；
- * 3. 绑定表（sys_user_role / sys_role_menu）是纯关系，保留物理删除；
- * 4. 审计日志表 log_oper 不参与软删除。
+ * 3. 绑定表（sys_user_role / sys_role_menu / doc_space_member）是纯关系，保留物理删除；
+ * 4. 审计日志表 log_oper 不参与软删除；
+ * 5. 文档平台的空间/目录/文档走软删除，回收站清空时由专用 purge 流程绕过。
  */
 
 export const SOFT_DELETE_MODELS = new Set<string>([
@@ -17,6 +18,9 @@ export const SOFT_DELETE_MODELS = new Set<string>([
   'Role',
   'Permission',
   'Post',
+  'DocSpace',
+  'DocFolder',
+  'DocDocument',
 ]);
 
 /** 需要审计四件套（createdAt/createdBy/deletedAt/deletedBy）的模型 */
@@ -24,6 +28,7 @@ export const AUDITED_MODELS = new Set<string>([
   ...SOFT_DELETE_MODELS,
   'UserRoleBinding',
   'RolePermissionBinding',
+  'DocSpaceMember',
 ]);
 
 const READ_OPERATIONS = new Set<string>([

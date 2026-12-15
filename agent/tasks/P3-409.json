@@ -1,0 +1,62 @@
+{
+  "id": "P3-409",
+  "title": "落地文档权限码、对象级校验与审计",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [
+    "P3-403",
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#11-权限码",
+    "docs/20-文档版本管理系统PRD.md#5-功能需求"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/prisma/seed.ts",
+      "apps/server/prisma/seed.spec.ts",
+      "apps/server/src/docs/permissions/**",
+      "apps/server/src/docs/docs.module.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "seed 增加 docs:* 权限树并绑定产品/项目经理/前端/后端/数据库/测试六个岗位",
+    "所有写操作落 log_oper，含 before/after；下载记录版本、IP、UA",
+    "非空间成员或权限不足返回 403，并有单测覆盖",
+    "超级管理员与空间管理员可管理成员与回收站清空"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- seed",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "1d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T11:10:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T12:40:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T12:45:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T11:10:00Z",
+  "completedAt": "2026-12-15T12:45:00Z",
+  "notes": "seed 新增 25 个 docs 节点（总 51）并绑定六岗位；docs 控制器加 @RequirePerms/@Audit；空间/目录/文档/成员写操作 AuditContext 记录 before/after；下载单独写 log_oper（版本/IP/UA）。HTTP 实测：PRIVATE 非成员不可见+403，VIEWER 只读 403，升 EDITOR 后可建文档；成员接口 200；下载审计 targetId=版本。"
+}

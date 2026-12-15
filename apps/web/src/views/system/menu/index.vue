@@ -23,7 +23,18 @@
         default-expand-all
         :tree-props="{ children: 'children' }"
       >
-        <ElTableColumn prop="name" label="名称" min-width="180" />
+        <ElTableColumn label="名称" min-width="180">
+          <template #default="{ row }">
+            <div class="flex items-center gap-2">
+              <ArtSvgIcon
+                v-if="!row.parentId && row.icon"
+                :icon="row.icon"
+                class="text-base text-gray-500"
+              />
+              <span>{{ row.name }}</span>
+            </div>
+          </template>
+        </ElTableColumn>
         <ElTableColumn label="类型" width="90">
           <template #default="{ row }">
             <ElTag :type="typeTag(row.type)" size="small">{{ typeText(row.type) }}</ElTag>
@@ -107,8 +118,33 @@
         <ElFormItem v-if="form.type === 'MENU'" label="组件路径">
           <ElInput v-model="form.component" placeholder="system/user/index" />
         </ElFormItem>
-        <ElFormItem label="图标">
-          <ElInput v-model="form.icon" placeholder="ri:user-line" />
+        <ElFormItem v-if="!form.parentId" label="图标">
+          <div class="flex w-full items-center gap-2">
+            <ElSelect
+              v-model="form.icon"
+              filterable
+              clearable
+              class="flex-1"
+              placeholder="选择一级菜单图标"
+            >
+              <ElOption
+                v-for="option in MENU_ICON_OPTIONS"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              >
+                <div class="flex items-center gap-2">
+                  <ArtSvgIcon :icon="option.value" class="text-base" />
+                  <span>{{ option.label }}</span>
+                  <span class="ml-auto text-xs text-gray-400">{{ option.value }}</span>
+                </div>
+              </ElOption>
+            </ElSelect>
+            <ArtSvgIcon v-if="form.icon" :icon="form.icon" class="shrink-0 text-xl text-blue-600" />
+          </div>
+          <div class="mt-1 text-xs text-gray-400">
+            仅一级菜单展示图标；子菜单保存时会自动清空图标。
+          </div>
         </ElFormItem>
         <ElFormItem label="排序">
           <ElInputNumber v-model="form.sort" :min="0" :max="9999" />
@@ -129,8 +165,9 @@
 </template>
 
 <script setup lang="ts">
-  import { onMounted, reactive, ref } from 'vue'
+  import { onMounted, reactive, ref, watch } from 'vue'
   import { ElMessage, ElMessageBox } from 'element-plus'
+  import { MENU_ICON_OPTIONS } from './icon-options'
   import {
     fetchCreatePermission,
     fetchDeletePermission,
@@ -163,6 +200,14 @@
     visible: true,
     status: 'ENABLED'
   })
+
+  // 子菜单不展示图标：父节点变化时清空，避免残留
+  watch(
+    () => form.parentId,
+    (parentId) => {
+      if (parentId) form.icon = ''
+    }
+  )
 
   const typeText = (type: PermissionType): string =>
     ({ DIRECTORY: '目录', MENU: '页面', BUTTON: '按钮', API: '接口' })[type]
@@ -209,7 +254,7 @@
       code: row.code ?? '',
       path: row.path ?? '',
       component: row.component ?? '',
-      icon: row.icon ?? '',
+      icon: row.parentId ? '' : (row.icon ?? ''),
       sort: row.sort,
       visible: row.visible,
       status: row.status
@@ -229,7 +274,7 @@
         code: form.code || null,
         path: form.path || null,
         component: form.component || null,
-        icon: form.icon || null
+        icon: form.parentId ? null : form.icon || null
       }
       if (editing.value) {
         await fetchUpdatePermission(editing.value.id, payload)

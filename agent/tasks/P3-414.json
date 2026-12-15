@@ -1,0 +1,69 @@
+{
+  "id": "P3-414",
+  "title": "接入 xlsx/pptx 预览与对比",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "dependsOn": [
+    "P3-406"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#55-版本对比"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/.env.example",
+      "apps/server/src/config/env.schema.ts",
+      "apps/server/src/docs/diff/**",
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/preview/**",
+      "apps/web/src/api/docs.ts",
+      "apps/web/src/router/modules/docs.ts",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md",
+      "packages/contracts/src/index.ts"
+    ],
+    "deny": [
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "xlsx 按 sheet/行提取为 Block，pptx 按 slide/文本提取",
+    "对比结果复用 Change[] 结构并标注 sheet/slide",
+    "超阈值文件降级为下载并提示",
+    "前端可按 sheet/slide 折叠查看差异"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- diff",
+    "pnpm --filter @harness/web build"
+  ],
+  "estimate": "3d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T15:40:00Z"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T16:00:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T16:05:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T16:10:00Z"
+    }
+  ],
+  "owner": "orchestrator-main",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T15:40:00Z",
+  "notes": "3 个并行 Agent：上传后端、xlsx/pptx 解析+预览、前端上传/预览/对比。真实 openpyxl/python-pptx 文件 E2E：上传 V1/V2、2 sheet/2 slides 预览、3 处 modified 带 sheet/row/slide、搜索命中。上传 UI/自动打开预览已浏览器验证；server 258 tests、web/contracts build、eslint 全通过。",
+  "completedAt": "2026-12-15T16:10:00Z"
+}

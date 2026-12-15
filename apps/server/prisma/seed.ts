@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 import bcrypt from 'bcryptjs';
-import type { PermissionType, PrismaClient } from '../src/generated/prisma/client.js';
+import type { DataScope, PermissionType, PrismaClient } from '../src/generated/prisma/client.js';
 
 /**
  * 内置数据种子。
@@ -56,7 +56,6 @@ export const PERMISSION_TREE: PermissionSeed[] = [
         code: 'system:user',
         path: '/system/user',
         component: 'system/user/index',
-        icon: 'user',
         sort: 1,
         children: [
           { type: 'BUTTON', name: '新增用户', code: 'system:user:create', sort: 1 },
@@ -73,7 +72,6 @@ export const PERMISSION_TREE: PermissionSeed[] = [
         code: 'system:role',
         path: '/system/role',
         component: 'system/role/index',
-        icon: 'team',
         sort: 2,
         children: [
           { type: 'BUTTON', name: '新增角色', code: 'system:role:create', sort: 1 },
@@ -89,7 +87,6 @@ export const PERMISSION_TREE: PermissionSeed[] = [
         code: 'system:menu',
         path: '/system/menu',
         component: 'system/menu/index',
-        icon: 'menu',
         sort: 3,
         children: [
           { type: 'BUTTON', name: '新增菜单', code: 'system:menu:create', sort: 1 },
@@ -104,7 +101,6 @@ export const PERMISSION_TREE: PermissionSeed[] = [
         code: 'system:org',
         path: '/system/org',
         component: 'system/org/index',
-        icon: 'apartment',
         sort: 4,
         children: [
           { type: 'BUTTON', name: '新增组织', code: 'system:org:create', sort: 1 },
@@ -119,12 +115,185 @@ export const PERMISSION_TREE: PermissionSeed[] = [
         code: 'system:log',
         path: '/system/log',
         component: 'system/log/index',
-        icon: 'file-list-3-line',
         sort: 5,
         children: [
           { type: 'API', name: '查询日志', code: 'system:log:read', sort: 1 },
         ],
       },
+    ],
+  },
+  {
+    type: 'DIRECTORY',
+    name: '文档中心',
+    code: 'docs',
+    path: '/docs',
+    icon: 'document',
+    sort: 2,
+    children: [
+      {
+        type: 'MENU',
+        name: '文档空间',
+        code: 'docs:workspace',
+        path: '/docs/spaces',
+        component: 'docs/spaces/index',
+        sort: 1,
+        children: [
+          { type: 'BUTTON', name: '新建空间', code: 'docs:space:create', sort: 1 },
+          { type: 'BUTTON', name: '编辑空间', code: 'docs:space:update', sort: 2 },
+          { type: 'BUTTON', name: '删除空间', code: 'docs:space:delete', sort: 3 },
+          { type: 'API', name: '查询空间', code: 'docs:space:read', sort: 4 },
+          { type: 'BUTTON', name: '新建目录', code: 'docs:folder:create', sort: 5 },
+          { type: 'BUTTON', name: '编辑目录', code: 'docs:folder:update', sort: 6 },
+          { type: 'BUTTON', name: '删除目录', code: 'docs:folder:delete', sort: 7 },
+          { type: 'API', name: '查询目录', code: 'docs:folder:read', sort: 8 },
+          { type: 'BUTTON', name: '新建文档', code: 'docs:document:create', sort: 9 },
+          { type: 'BUTTON', name: '编辑文档', code: 'docs:document:update', sort: 10 },
+          { type: 'BUTTON', name: '删除文档', code: 'docs:document:delete', sort: 11 },
+          { type: 'BUTTON', name: '下载文档', code: 'docs:document:download', sort: 12 },
+          { type: 'API', name: '查询文档', code: 'docs:document:read', sort: 13 },
+          { type: 'API', name: '查询版本', code: 'docs:version:read', sort: 14 },
+          { type: 'BUTTON', name: '恢复版本', code: 'docs:version:restore', sort: 15 },
+          { type: 'API', name: '版本对比', code: 'docs:compare:read', sort: 16 },
+          { type: 'API', name: '查询变更流', code: 'docs:activity:read', sort: 17 },
+          { type: 'API', name: '查看回收站', code: 'docs:trash:read', sort: 18 },
+          { type: 'BUTTON', name: '恢复文档', code: 'docs:trash:restore', sort: 19 },
+          { type: 'BUTTON', name: '清空回收站', code: 'docs:trash:purge', sort: 20 },
+          { type: 'API', name: '全文检索', code: 'docs:search:use', sort: 21 },
+          { type: 'API', name: '文档管理查看', code: 'docs:admin:read', sort: 22 },
+          { type: 'BUTTON', name: '文档管理配置', code: 'docs:admin:update', sort: 23 },
+          { type: 'API', name: '查看评论', code: 'docs:comment:read', sort: 24 },
+          { type: 'BUTTON', name: '发表评论', code: 'docs:comment:create', sort: 25 },
+          { type: 'BUTTON', name: '删除评论', code: 'docs:comment:delete', sort: 26 },
+          { type: 'BUTTON', name: '订阅文档', code: 'docs:subscription:manage', sort: 27 },
+          { type: 'API', name: '查看通知', code: 'docs:notification:read', sort: 28 },
+          { type: 'API', name: '查看评审', code: 'docs:review:read', sort: 29 },
+          { type: 'BUTTON', name: '提交评审', code: 'docs:review:submit', sort: 30 },
+          { type: 'BUTTON', name: '评审结论', code: 'docs:review:approve', sort: 31 },
+        ],
+      },
+    ],
+  },
+];
+
+/**
+ * 文档平台权限矩阵（PRD §11）。
+ *
+ * 岗位角色管「功能权限」，空间成员管「数据范围」：
+ * - 所有岗位可见文档中心，具备浏览/对比/下载/变更流/回收站只读；
+ * - 产品与项目经理可建空间、目录、文档并删除/恢复；
+ * - 研发与数据库开发只读；测试额外可上传测试报告（新建/编辑文档）；
+ * - 空间删除、审计管理只给项目经理。
+ */
+const DOCS_READ_PERMS: readonly string[] = [
+  'docs:workspace',
+  'docs:space:read',
+  'docs:folder:read',
+  'docs:document:read',
+  'docs:document:download',
+  'docs:version:read',
+  'docs:compare:read',
+  'docs:activity:read',
+  'docs:trash:read',
+  'docs:search:use',
+  'docs:review:read',
+];
+
+/** 所有岗位都可参与协作：评论、订阅、查看本人通知 */
+const DOCS_COLLAB_PERMS: readonly string[] = [
+  'docs:comment:read',
+  'docs:comment:create',
+  'docs:comment:delete',
+  'docs:subscription:manage',
+  'docs:notification:read',
+];
+
+/** 产品 / 项目经理共用的文档写权限（不含空间删除与审计管理） */
+const DOCS_EDIT_PERMS: readonly string[] = [
+  'docs:space:create',
+  'docs:space:update',
+  'docs:folder:create',
+  'docs:folder:update',
+  'docs:folder:delete',
+  'docs:document:create',
+  'docs:document:update',
+  'docs:document:delete',
+  'docs:version:restore',
+  'docs:trash:restore',
+  'docs:trash:purge',
+  'docs:review:submit',
+];
+
+export interface JobRoleSeed {
+  code: string;
+  name: string;
+  dataScope: DataScope;
+  remark: string;
+  permissions: string[];
+}
+
+/**
+ * 公司实际只有六个岗位，系统角色与之一一对应。
+ *
+ * 职责边界（PRD §2）：
+ * - 产品/项目经理：建空间、目录、文档，编辑与删除，恢复版本；
+ * - 项目经理额外负责空间删除、成员与审计管理、清空回收站；
+ * - 前端/后端/数据库开发：只读、版本对比、评论；
+ * - 测试：只读，并可上传测试报告（新建/编辑文档）。
+ */
+export const JOB_ROLES: JobRoleSeed[] = [
+  {
+    code: 'product_manager',
+    name: '产品经理',
+    dataScope: 'ALL',
+    remark: '文档主要作者：建目录、写文档、改版、删除与恢复',
+    permissions: [...DOCS_READ_PERMS, ...DOCS_EDIT_PERMS, ...DOCS_COLLAB_PERMS],
+  },
+  {
+    code: 'project_manager',
+    name: '项目经理',
+    dataScope: 'ALL',
+    remark: '空间与成员管理、审计、清空回收站',
+    permissions: [
+      ...DOCS_READ_PERMS,
+      ...DOCS_EDIT_PERMS,
+      ...DOCS_COLLAB_PERMS,
+      'docs:space:delete',
+      'docs:admin:read',
+      'docs:admin:update',
+      'docs:review:approve',
+    ],
+  },
+  {
+    code: 'frontend_dev',
+    name: '前端开发',
+    dataScope: 'ORG_AND_CHILDREN',
+    remark: '读产品文档、版本对比、评论',
+    permissions: [...DOCS_READ_PERMS, ...DOCS_COLLAB_PERMS],
+  },
+  {
+    code: 'backend_dev',
+    name: '后端开发',
+    dataScope: 'ORG_AND_CHILDREN',
+    remark: '读产品文档、版本对比、评论',
+    permissions: [...DOCS_READ_PERMS, ...DOCS_COLLAB_PERMS],
+  },
+  {
+    code: 'db_dev',
+    name: '数据库开发',
+    dataScope: 'ORG_AND_CHILDREN',
+    remark: '读文档、版本对比、评论',
+    permissions: [...DOCS_READ_PERMS, ...DOCS_COLLAB_PERMS],
+  },
+  {
+    code: 'qa_engineer',
+    name: '测试',
+    dataScope: 'ALL',
+    remark: '读文档、对比、上传测试报告',
+    permissions: [
+      ...DOCS_READ_PERMS,
+      ...DOCS_COLLAB_PERMS,
+      'docs:document:create',
+      'docs:document:update',
     ],
   },
 ];
@@ -259,6 +428,43 @@ export async function runSeed(
     },
   });
 
+  // ---- 岗位角色（六个实际岗位）----
+  const jobRoleIds = new Map<string, string>();
+  for (const job of JOB_ROLES) {
+    const role = await prisma.role.upsert({
+      where: { code: job.code },
+      update: {
+        name: job.name,
+        dataScope: job.dataScope,
+        remark: job.remark,
+        isBuiltin: true,
+        deletedAt: null,
+        deletedBy: null,
+      },
+      create: {
+        code: job.code,
+        name: job.name,
+        dataScope: job.dataScope,
+        remark: job.remark,
+        isBuiltin: true,
+      },
+    });
+    jobRoleIds.set(job.code, role.id);
+
+    const permissionIds = job.permissions
+      .map((code) => permIds.get(code))
+      .filter((id): id is string => Boolean(id));
+
+    // 内置岗位授权以代码里的矩阵为准：先清后建，避免历史残留越权
+    await prisma.rolePermissionBinding.deleteMany({ where: { roleId: role.id } });
+    if (permissionIds.length) {
+      await prisma.rolePermissionBinding.createMany({
+        data: permissionIds.map((permissionId) => ({ roleId: role.id, permissionId })),
+        skipDuplicates: true,
+      });
+    }
+  }
+
   // 超级管理员绑定全量权限
   for (const permissionId of permIds.values()) {
     await prisma.rolePermissionBinding.upsert({
@@ -328,10 +534,13 @@ export async function runSeed(
   });
 
   // ---- 用户-角色绑定 ----
+  // 演示账号只保留一个岗位角色：重跑 seed 先清掉历史绑定（如旧的 default）
+  await prisma.userRoleBinding.deleteMany({ where: { userId: { in: [alice.id, bob.id] } } });
+
   const bindings: Array<{ userId: string; roleId: string }> = [
     { userId: admin.id, roleId: superAdmin.id },
-    { userId: alice.id, roleId: defaultRole.id },
-    { userId: bob.id, roleId: defaultRole.id },
+    { userId: alice.id, roleId: jobRoleIds.get('backend_dev') ?? defaultRole.id },
+    { userId: bob.id, roleId: jobRoleIds.get('product_manager') ?? defaultRole.id },
   ];
   for (const binding of bindings) {
     await prisma.userRoleBinding.upsert({
@@ -364,7 +573,7 @@ export async function runSeed(
 
   return {
     organizations: orgIds.size,
-    roles: 2,
+    roles: 2 + JOB_ROLES.length,
     permissions: permIds.size,
     users: 3,
   };

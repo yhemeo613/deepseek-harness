@@ -58,6 +58,62 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.client.logOper;
   }
 
+  get docBlob(): ExtendedPrismaClient['docBlob'] {
+    return this.client.docBlob;
+  }
+
+  get docSpace(): ExtendedPrismaClient['docSpace'] {
+    return this.client.docSpace;
+  }
+
+  get docSpaceMember(): ExtendedPrismaClient['docSpaceMember'] {
+    return this.client.docSpaceMember;
+  }
+
+  get docFolder(): ExtendedPrismaClient['docFolder'] {
+    return this.client.docFolder;
+  }
+
+  get docDocument(): ExtendedPrismaClient['docDocument'] {
+    return this.client.docDocument;
+  }
+
+  get docVersion(): ExtendedPrismaClient['docVersion'] {
+    return this.client.docVersion;
+  }
+
+  get docActivity(): ExtendedPrismaClient['docActivity'] {
+    return this.client.docActivity;
+  }
+
+  get docAsset(): ExtendedPrismaClient['docAsset'] {
+    return this.client.docAsset;
+  }
+
+  get docArtifact(): ExtendedPrismaClient['docArtifact'] {
+    return this.client.docArtifact;
+  }
+
+  get docSearchIndex(): ExtendedPrismaClient['docSearchIndex'] {
+    return this.client.docSearchIndex;
+  }
+
+  get docComment(): ExtendedPrismaClient['docComment'] {
+    return this.client.docComment;
+  }
+
+  get docSubscription(): ExtendedPrismaClient['docSubscription'] {
+    return this.client.docSubscription;
+  }
+
+  get docNotification(): ExtendedPrismaClient['docNotification'] {
+    return this.client.docNotification;
+  }
+
+  get docReview(): ExtendedPrismaClient['docReview'] {
+    return this.client.docReview;
+  }
+
   get $transaction(): ExtendedPrismaClient['$transaction'] {
     return this.client.$transaction.bind(this.client) as ExtendedPrismaClient['$transaction'];
   }

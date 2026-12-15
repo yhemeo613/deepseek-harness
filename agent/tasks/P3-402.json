@@ -1,0 +1,71 @@
+{
+  "id": "P3-402",
+  "title": "实现内容寻址 BlobStore：S3(MinIO) 与本地磁盘双实现",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [
+    "P3-401"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#83-存储设计minio--s3",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/storage/**",
+      "apps/server/src/config/env.schema.ts",
+      "apps/server/.env.example",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/prisma/**",
+      "apps/web/**"
+    ]
+  },
+  "acceptance": [
+    "BlobStore 接口提供 put/get/exists/delete，按 sha256 内容寻址",
+    "S3 实现支持 forcePathStyle；本地实现写 DOCS_DATA_DIR/blobs",
+    "相同内容重复写入返回同一 sha256，不重复占空间",
+    "非法 sha256 拒绝；单测覆盖去重/读取/非法输入"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- blob-store",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T11:10:00Z",
+      "by": "agent-storage"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T11:45:00Z",
+      "by": "agent-storage"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T11:50:00Z"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T11:55:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T12:00:00Z"
+    }
+  ],
+  "owner": "agent-storage",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T11:10:00Z",
+  "notes": "实现文件：apps/server/src/docs/storage/local-blob-store.ts（临时文件+rename 原子写、幂等、delete 不存在不报错）、s3-blob-store.ts（@aws-sdk/client-s3，Put/Get/Head/Delete，key=blobs/<前2位>/<sha>，forcePathStyle，无私钥/预签名）、storage.module.ts（BLOB_STORE useFactory 按 DOCS_STORAGE_DRIVER 选择并 export，driver=s3 缺 endpoint/bucket/access/secret 时工厂内 fail-fast 且不回显密钥）；env.schema.ts 增加 DOCS_STORAGE_DRIVER(local|s3, 默认 local)/DOCS_DATA_DIR(默认 ./data/docs)/S3_*(optional，REGION 默认 us-east-1，FORCE_PATH_STYLE 默认 true)；.env.example 同步占位值；docs/modules/docs.md 末尾追加“存储实现（P3-402）”；apps/server/package.json 新增依赖 @aws-sdk/client-s3 ^3.1190.0。测试：cd apps/server && NODE_OPTIONS=--experimental-vm-modules pnpm exec jest src/docs/storage → 2 suites / 13 tests 通过（另跑 src/config/env.schema.spec.ts 5 tests 通过）。构建：cd apps/server && pnpm build 通过。注意：直接 pnpm exec jest 不带 NODE_OPTIONS=--experimental-vm-modules 会因仓库 ESM 配置报错，需沿用 package.json test 脚本的环境变量。未提交代码。 集成验证：build + docs 测试 + HTTP 冒烟（V1→V2、409、变更流）。",
+  "completedAt": "2026-12-15T12:00:00Z"
+}

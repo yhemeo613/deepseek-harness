@@ -1,0 +1,66 @@
+{
+  "id": "P3-418",
+  "title": "管理端：任务、容量与开关",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 3,
+  "owner": "agent-admin",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T16:20:00Z",
+  "dependsOn": [
+    "P3-408",
+    "P3-409"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#12-非功能需求"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/admin/**",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "空间容量/文档数/版本数统计",
+    "过期回收站与孤儿 blob 清理任务可手动触发并显示结果",
+    "功能开关（历史检索/图片上传）可配置",
+    "仅 docs:admin:* 可访问，操作写审计"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- admin",
+    "pnpm --filter @harness/web build"
+  ],
+  "estimate": "2d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T12:30:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T16:20:00Z",
+      "owner": "agent-admin"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T16:55:00Z",
+      "owner": "agent-admin"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T16:50:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T16:55:00Z"
+    }
+  ],
+  "notes": "后端：apps/server/src/docs/admin/{admin.module.ts,admin.controller.ts,admin.service.ts,dto/admin.dto.ts} 实现 GET /docs/admin/stats（空间/文档 ACTIVE/版本/回收站 $queryRaw/asset/blob/容量）、GET+PATCH /docs/admin/settings（Redis docs:settings，缺省与环境变量兜底，Redis 故障 GET 回默认、PATCH 503）、POST /docs/admin/cleanup-orphans（默认 dry-run，deleted when dryRun=false，@Audit）；purge-expired/reindex 复用 Trash/Search 现有接口。测试：admin.service.spec.ts 12 例通过（stats 聚合、settings 默认/合并/Redis 故障、cleanup 空 body 默认 dry-run/dry-run 不删除/执行删除、权限与审计元数据）。验证：pnpm --filter @harness/server test src/docs/admin、@harness/server build、@harness/contracts build、@harness/web build 均通过；改动文件 eslint 通过。前端：apps/web/src/api/docs-admin.ts、views/docs/admin/index.vue（统计卡片/容量/任务/开关）、router/modules/docs.ts 隐藏路由 docs:admin:read、spaces/index.vue 入口按钮。风险：cleanup-orphans 仅删除 doc_blob 数据库行，对象存储文件未删除（后续任务）；stats 的 versions/assets/blobs 为全量计数（未按空间软删过滤）；功能开关目前仅存储/暴露，检索与图片上传路径未消费（本工单禁止改 search/assets），maxUploadMb 仍以环境变量 DOCS_MAX_UPLOAD_MB 为实际上限。 HTTP 实测：stats 空间1/文档8/版本16/回收站0；settings 默认→PATCH false/80→读回一致→恢复 true/50；cleanup dry-run 0 候选。admin 12 tests、web build 通过。",
+  "completedAt": "2026-12-15T16:55:00Z"
+}

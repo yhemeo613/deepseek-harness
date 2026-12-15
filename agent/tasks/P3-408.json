@@ -1,0 +1,67 @@
+{
+  "id": "P3-408",
+  "title": "实现回收站：软删除、恢复、清空",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "owner": "agent-trash",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T12:05:00Z",
+  "priority": 2,
+  "dependsOn": [
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#5-功能需求",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/trash/**",
+      "apps/server/src/docs/documents/**",
+      "apps/server/src/docs/docs.module.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/web/**",
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "GET /spaces/:id/trash 列表含删除人/时间/原目录",
+    "POST /documents/:id/restore-from-trash 恢复到原目录；原目录已删则落到根目录并提示",
+    "DELETE /documents/:id/purge 与清空回收站需二次确认，写 PURGE 审计",
+    "到期自动清理任务可运行且有日志，物理删除仅限已 purge 文档"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- trash",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T12:05:00Z",
+      "by": "agent-trash"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T12:45:00Z",
+      "by": "agent-trash"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T13:00:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T13:05:00Z"
+    }
+  ],
+  "notes": "文件：apps/server/src/docs/trash/{trash.module.ts,trash.controller.ts,trash.service.ts,dto/trash.dto.ts,trash.service.spec.ts}；docs/modules/docs.md 追加第 6 节。接口：GET /api/v1/docs/spaces/:spaceId/trash、POST /api/v1/docs/documents/:id/restore-from-trash、DELETE /api/v1/docs/documents/:id/purge、DELETE /api/v1/docs/spaces/:spaceId/trash、POST /api/v1/docs/admin/purge-expired。验证：cd apps/server && pnpm test src/docs/trash（11/11 通过）；pnpm build 通过（exit 0）；pnpm exec eslint src/docs/trash 无告警。 HTTP 联调：删除→回收站（删除人/剩余 30 天）→恢复→再次删除→确认名错误 409→正确确认彻底删除→回收站 0；原目录重命名后恢复按当前 path 重算。11 条测试通过。",
+  "completedAt": "2026-12-15T13:05:00Z"
+}

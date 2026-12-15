@@ -1,0 +1,69 @@
+{
+  "id": "P3-419",
+  "title": "接入 MinIO 图片上传：内容寻址、权限读取、引用归属",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [
+    "P3-402",
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#83-存储设计minio--s3",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/assets/**",
+      "apps/server/src/docs/storage/**",
+      "apps/server/src/docs/docs.module.ts",
+      "apps/web/src/views/docs/**",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "POST /spaces/:id/assets 接收 png/jpeg/webp/gif，单图 ≤5MB",
+    "图片按 sha256 存 MinIO，返回稳定内部 URL /api/v1/docs/spaces/:spaceId/assets/:sha256",
+    "GET 资产前校验空间读权限，流式返回并设置缓存头",
+    "doc_asset 记录上传者与引用文档，未被引用资产可清理"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- assets",
+    "pnpm --filter @harness/server build"
+  ],
+  "estimate": "2d",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T12:05:00Z",
+      "owner": "agent-assets",
+      "attempts": 1
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T12:45:00Z",
+      "owner": "agent-assets"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T13:00:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T13:05:00Z"
+    }
+  ],
+  "owner": "agent-assets",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T12:05:00Z",
+  "notes": "文件：apps/server/src/docs/assets/{assets.module.ts,assets.controller.ts,assets.service.ts,assets.constants.ts,asset-too-large.filter.ts,assets.service.spec.ts}；apps/server/src/docs/storage/{blob-store.ts,asset-path.ts,sha.ts,local-blob-store.ts,s3-blob-store.ts,local-blob-store.spec.ts,s3-blob-store.spec.ts}；docs/modules/docs.md 追加第 7 节。接口：POST /api/v1/docs/spaces/:spaceId/assets（multipart file，png/jpeg/webp/gif，≤5MB，sha256 内容寻址，返回稳定 url）与 GET /api/v1/docs/spaces/:spaceId/assets/:sha256（空间读权限校验后直出图片，private immutable 缓存头）。测试：cd apps/server && pnpm test src/docs/assets src/docs/storage → 3 suites / 38 tests 全过；pnpm build 通过；另跑 src/docs/documents 6 tests 通过确认接口兼容。风险/说明：为不改动 documents/** 的既有 BlobStore 测试桩，putAsset/getAsset 在 BlobStore 上声明为可选，图片业务使用必选子接口 AssetBlobStore；multer 超限的 PayloadTooLargeException 由 AssetTooLargeFilter 补 DOCS_413_ASSET_TOO_LARGE；doc_asset 重复上传 update:{} 保留首次上传者，refCount 固定初始 1，真正的引用计数待引用方接入后更新；S3 集成仅用 mock client 单测，未连真实 MinIO。 HTTP 联调：PNG 上传 201 → 稳定 URL 读取 200/字节一致；PRIVATE 空间非成员读取 403；本地/S3 双实现与 5MB/类型校验测试 38 条通过。",
+  "completedAt": "2026-12-15T13:05:00Z"
+}

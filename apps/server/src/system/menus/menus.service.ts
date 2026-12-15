@@ -105,7 +105,8 @@ export class MenusService {
         code: dto.code ?? null,
         path: dto.path ?? null,
         component: dto.component ?? null,
-        icon: dto.icon ?? null,
+        // 只有一级菜单允许图标；数据库另有 CHECK 约束兜底
+        icon: dto.parentId ? null : (dto.icon ?? null),
         sort: dto.sort,
         visible: dto.visible,
         status: dto.status,
@@ -122,6 +123,8 @@ export class MenusService {
 
     const finalType = dto.type ?? existing.type;
     const finalCode = dto.code !== undefined ? dto.code : existing.code;
+    // 落库后的父节点：未传 parentId 时沿用原值
+    const finalParentId = dto.parentId !== undefined ? dto.parentId : existing.parentId;
     if ((finalType === 'BUTTON' || finalType === 'API') && !finalCode) {
       throw new BadRequestException('按钮与接口节点必须提供权限码');
     }
@@ -143,7 +146,8 @@ export class MenusService {
         code: dto.code,
         path: dto.path,
         component: dto.component,
-        icon: dto.icon,
+        // 子节点一律清空图标；一级节点才使用传入值
+        icon: finalParentId ? null : dto.icon,
         sort: dto.sort,
         visible: dto.visible,
         status: dto.status,

@@ -1,7 +1,12 @@
 <template>
   <ElSubMenu v-if="hasChildren" :index="item.path || item.meta.title" class="!p-0">
     <template #title>
-      <ArtSvgIcon :icon="item.meta.icon" :color="theme?.iconColor" class="mr-1 text-lg" />
+      <ArtSvgIcon
+        v-if="level === 0 && item.meta.icon"
+        :icon="item.meta.icon"
+        :color="theme?.iconColor"
+        class="mr-1 text-lg"
+      />
       <span class="text-md">{{ formatMenuTitle(item.meta.title) }}</span>
       <div v-if="item.meta.showBadge" class="art-badge art-badge-horizontal" />
       <div v-if="item.meta.showTextBadge" class="art-text-badge">
@@ -27,6 +32,7 @@
     @click="goPage(item)"
   >
     <ArtSvgIcon
+      v-if="level === 0 && item.meta.icon"
       :icon="item.meta.icon"
       :color="theme?.iconColor"
       class="mr-1 text-lg"

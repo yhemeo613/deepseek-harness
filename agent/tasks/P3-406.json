@@ -1,0 +1,69 @@
+{
+  "id": "P3-406",
+  "title": "接入预览与版本对比：HTML/docx/pdf 块级差异",
+  "phase": "P3",
+  "module": "docs",
+  "status": "done",
+  "priority": 1,
+  "dependsOn": [
+    "P3-402",
+    "P3-404"
+  ],
+  "specRefs": [
+    "docs/20-文档版本管理系统PRD.md#5-功能需求",
+    "docs/20-文档版本管理系统PRD.md#10-api-设计"
+  ],
+  "scope": {
+    "allow": [
+      "apps/server/src/docs/diff/**",
+      "apps/server/src/docs/documents/compare.service.ts",
+      "apps/server/src/docs/parse/**",
+      "apps/web/src/views/docs/**",
+      "packages/contracts/src/index.ts",
+      "docs/modules/docs.md"
+    ],
+    "deny": [
+      "apps/server/prisma/**"
+    ]
+  },
+  "acceptance": [
+    "HTML 提取 h1-6/p/li/table 为 Block；docx/pdf 可解析为同构 Block",
+    "对比返回 Change[] 与新增/删除/修改统计，改一段识别为 modified 而非全删全增",
+    "预览使用 sandbox iframe；docx/pdf 以只读方式展示",
+    "前端支持左右并排/统一视图与只看变更"
+  ],
+  "verify": [
+    "pnpm --filter @harness/server test -- compare",
+    "pnpm --filter @harness/web build"
+  ],
+  "estimate": "3d",
+  "owner": "agent-diff",
+  "attempts": 1,
+  "claimedAt": "2026-12-15T12:05:00Z",
+  "notes": "后端完成（前端由 P3-410 集成，不阻塞）。文件：apps/server/src/docs/diff/{diff.module.ts,diff.types.ts,diff.ts,compare.service.ts,compare.controller.ts,dto/compare.dto.ts,extractors/{index,html,text,docx,pdf}.extractor.ts,*spec.ts}；docs/modules/docs.md 追加第 8 节。API：GET /api/v1/docs/documents/:id/compare?from=&to=，权限 docs:compare:read；错误码 DOCS_404_DOCUMENT_NOT_FOUND / DOCS_404_VERSION_NOT_FOUND / DOCS_409_COMPARE_SAME_VERSION / DOCS_403_SPACE_ACCESS。Block 缓存在 doc_artifact(kind=AST, extractorVersion=blocks-v1, meta={blocks,degraded})。测试：cd apps/server && pnpm test src/docs/diff → 3 套件 18 条全过；pnpm build 通过。风险：PDF 扫描件/中文缺文本层时空 blocks + degraded=true（不做 OCR）；PDF 提取路径未用真实 PDF 单测，仅按 unpdf 类型实现；LCS 超大文档 n*m>3e7 退化为全删全增；仓库缺少 @jest/globals（ESM 下全局 jest 不可用），diff 测试用本地调用记录桩规避，不新增依赖。 后端对比已联调：V1→V2 返回 modified 1 + unchanged 1；HTML/docx/pdf/md 提取与缓存测试 18 条通过。前端对比视图由 P3-410 交付。",
+  "history": [
+    {
+      "status": "backlog",
+      "at": "2026-12-15T10:20:00Z"
+    },
+    {
+      "status": "in_progress",
+      "at": "2026-12-15T12:05:00Z",
+      "by": "agent-diff"
+    },
+    {
+      "status": "verify",
+      "at": "2026-12-15T12:45:00Z",
+      "by": "agent-diff"
+    },
+    {
+      "status": "review",
+      "at": "2026-12-15T13:00:00Z"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-15T13:05:00Z"
+    }
+  ],
+  "completedAt": "2026-12-15T13:05:00Z"
+}
